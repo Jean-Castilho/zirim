@@ -41,7 +41,7 @@
   z-index: 1;
 }
 
-.hero > * {
+.hero>* {
   position: relative;
   z-index: 2;
 }
@@ -189,7 +189,7 @@
 .view-details-btn {
   display: inline-block;
   padding: 8px 16px;
-    margin: 10px 40px;
+  margin: 10px 40px;
   background-color: transparent;
   color: var(--cor-secundaria);
   border: 1.5px solid var(--cor-secundaria);
@@ -212,6 +212,7 @@
 }
 
 @media (max-width: 768px) {
+
   .hero,
   .hero.preload-bg {
     min-height: 380px;
@@ -219,10 +220,11 @@
     margin: var(--hero-gap-top, clamp(8px, 1.2vw, 12px)) 0 30px 0;
   }
 
-.view-details-btn {
-  margin: 10px 20px;
-  
-}
+  .view-details-btn {
+    margin: 10px 20px;
+
+  }
+
   .hero h1 {
     font-size: 1.85rem;
   }
@@ -235,13 +237,14 @@
   .categories-wrapper {
     grid-template-columns: 1fr;
   }
-  
-.category-card {
-  height: 200px;
-}
-.category-card-content{
-  padding: 0px 35px 15px 15px;
-}
+
+  .category-card {
+    height: 200px;
+  }
+
+  .category-card-content {
+    padding: 0px 35px 15px 15px;
+  }
 }
 
 .category-card,
@@ -258,16 +261,16 @@
   transform: scale(1.02);
   opacity: 0.85;
   transition: filter 0.25s cubic-bezier(0.4, 0, 0.2, 1),
-              transform 0.25s cubic-bezier(0.4, 0, 0.2, 1),
-              opacity 0.25s ease-out;
+    transform 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 0.25s ease-out;
   will-change: filter, transform, opacity;
 }
 
 .category-card img.preload-img {
   aspect-ratio: 4 / 3;
   transition: filter 0.25s cubic-bezier(0.4, 0, 0.2, 1),
-              transform 0.4s ease,
-              opacity 0.25s ease-out;
+    transform 0.4s ease,
+    opacity 0.25s ease-out;
 }
 
 .category-card:hover .preload-img.loaded {
@@ -292,16 +295,14 @@
 .preload-bg.skeleton-loader,
 .skeleton-loader {
   background-color: #f1f5f9;
-  background-image: linear-gradient(
-    135deg,
-    #f1f5f9 0%,
-    #f1f5f9 25%,
-    #e2e8f0 38%,
-    #cbd5e1 50%,
-    #e2e8f0 62%,
-    #f1f5f9 75%,
-    #f1f5f9 100%
-  );
+  background-image: linear-gradient(135deg,
+      #f1f5f9 0%,
+      #f1f5f9 25%,
+      #e2e8f0 38%,
+      #cbd5e1 50%,
+      #e2e8f0 62%,
+      #f1f5f9 75%,
+      #f1f5f9 100%);
   background-size: 300% 300%;
   background-repeat: no-repeat;
   animation: skeleton-loading-diagonal 2s infinite ease-in-out;
@@ -311,6 +312,7 @@
   0% {
     background-position: 100% 100%;
   }
+
   100% {
     background-position: 0% 0%;
   }
@@ -326,11 +328,12 @@
     padding: 8px 12px;
     font-size: 0.8rem;
   }
-  .hero.preload-bg{
+
+  .hero.preload-bg {
     margin-bottom: 0.8rem;
   }
 
-  .featured-products h2{
+  .featured-products h2 {
     margin-bottom: 0.8rem;
   }
 }

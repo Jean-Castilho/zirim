@@ -538,7 +538,7 @@
     }
 
     .selectors {
-        gap: var(--espacamento-sm);
+        gap: var(--espacamento-md);
         margin: 20px 0px 0px var(--espacamento-md);
     }
 
