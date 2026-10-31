@@ -373,7 +373,7 @@
 /* Guarantee Section */
 .guarantee-section {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(2, 1fr);
     gap: var(--espacamento-md);
     padding: var(--espacamento-md) 0;
     border-top: 1px solid var(--cor-borda);
@@ -540,6 +540,7 @@
     .selectors {
         gap: var(--espacamento-md);
         margin: 20px 0px 0px var(--espacamento-md);
+        flex-direction: column;
     }
 
     .product-info {
@@ -561,8 +562,6 @@
 }
 
 @media (max-width: 768px) {
-
-
 
     .main-image-container {
         width: 80vw;
@@ -594,7 +593,6 @@
     }
 
     .guarantee-section {
-        grid-template-columns: 1fr;
         grid-auto-flow: column;
     }
 
