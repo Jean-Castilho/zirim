@@ -48,6 +48,7 @@ export default class OrderService {
         quantity,
         cor: item.cor ? String(item.cor).trim() : "",
         tamanho: item.tamanho ? String(item.tamanho).trim() : "",
+        variacaoId: item.variacaoId ? String(item.variacaoId).trim() : "",
       };
     });
 
@@ -87,7 +88,11 @@ export default class OrderService {
     return cartItems.map((cartItem) => {
       const product = productMap.get(cartItem.id);
 
-      const variation = product.variacoes?.find((v) => {
+      // Prefere a variação exata (variacaoId vindo do carrinho); cor/tamanho só quando não há id.
+      const byId = cartItem.variacaoId
+        ? product.variacoes?.find((v) => String(v._id) === cartItem.variacaoId && isVariationActive(v))
+        : undefined;
+      const variation = byId ?? product.variacoes?.find((v) => {
         if (!isVariationActive(v)) return false;
         const matchColor = !cartItem.cor || v.cores?.some((c) => c.trim() === cartItem.cor);
         const matchSize = !cartItem.tamanho || v.tamanhos?.some((s) => String(s).trim() === cartItem.tamanho);

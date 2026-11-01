@@ -38,7 +38,8 @@
   const state = {
     product: null,
     variations: [],
-    selected: null, // variação resolvida (cor/tamanho completos)
+    selected: null,
+    galleryKey: null,
   };
 
   const unskeleton = (...nodes) => nodes.forEach((n) => n?.classList.remove('skeleton'));
@@ -87,6 +88,29 @@
       el.thumbs.querySelectorAll('.thumbnail').forEach((t) => t.classList.remove('active'));
       thumb.classList.add('active');
     }
+  }
+
+  /** Fotos de uma variação. Sem fotos próprias, usa as da primeira variação de mesma cor
+   *  (mesma peça, outro tamanho); se ainda não houver, usa qualquer foto do produto. */
+  function variationImages(variation) {
+    if (!variation) return [];
+    if (variation.imagens?.length) return [...new Set(variation.imagens)];
+
+    const colors = norm(variation.cores);
+    const sameColor = state.variations.find((v) => v !== variation && v.imagens?.length
+      && norm(v.cores).some((c) => colors.includes(c)));
+    if (sameColor) return [...new Set(sameColor.imagens)];
+
+    return [...new Set(state.variations.flatMap((v) => v.imagens || []))];
+  }
+
+  /** Mostra só as fotos da variação escolhida (sem repetir as de outras variações). */
+  function setGallery(images) {
+    const key = images.join('|');
+    if (key === state.galleryKey) return;
+    state.galleryKey = key;
+    renderGallery(state.product, images);
+    el.mainImage.src = imageUrl(images[0]);
   }
 
   function renderGallery(product, images) {
@@ -187,13 +211,14 @@
       state.selected = match;
       el.amount.textContent = money(match.preco);
       setQuantityLimit(match.estoque);
-      if (match.imagens?.[0]) showImage(imageUrl(match.imagens[0]));
+      setGallery(variationImages(match));
       el.addToCart.disabled = Number(match.estoque) <= 0;
     } else {
       state.selected = null;
       setQuantityLimit(stock);
       el.amount.textContent = money(state.variations[0]?.preco);
       el.addToCart.disabled = stock <= 0;
+      setGallery([...new Set(state.variations.flatMap((v) => v.imagens || []))]);
     }
   }
 
@@ -220,21 +245,26 @@
     if (!state.selected) return;
 
     const { product, selected } = state;
+    const images = variationImages(selected);
     const item = {
       id: product._id,
       productId: product._id,
+      // Identifica a variação exata: duas variações com mesma cor e tamanho diferentes não se misturam.
+      variacaoId: String(selected._id ?? ''),
       cor: pickedColor(),
       tamanho: pickedSize(),
       nome: product.nome,
       preco: selected.preco,
       quantidade: Number(el.qty.value) || 1,
-      imagem: selected.imagens?.[0] ? imageUrl(selected.imagens[0]) : PLACEHOLDER,
+      imagem: images[0] ? imageUrl(images[0]) : PLACEHOLDER,
       estoqueMax: selected.estoque,
     };
 
     const cart = window.CartStorage.read();
-    const existing = cart.find((i) =>
-      i.productId === item.productId && i.cor === item.cor && i.tamanho === item.tamanho);
+    const sameVariation = (i) => item.variacaoId
+      ? i.variacaoId === item.variacaoId
+      : i.productId === item.productId && i.cor === item.cor && i.tamanho === item.tamanho;
+    const existing = cart.find((i) => i.productId === item.productId && sameVariation(i));
 
     if (existing) {
       existing.quantidade = Math.min((Number(existing.quantidade) || 0) + item.quantidade, item.estoqueMax);
@@ -278,6 +308,7 @@
 
     unskeleton(el.stockBadge, el.title, el.breadcrumb, el.specCategory, el.specStock, el.priceBox, el.description);
 
+    state.galleryKey = images.join('|');
     renderGallery(product, images);
     renderVariationSelectors();
     updatePillAvailability('', '');

@@ -864,6 +864,7 @@
                     // Mapeia apenas os itens selecionados para o formato esperado pelo backend
                     const items = selectedItems.map(item => ({
                         id: item.productId || item._id || item.id,
+                        variacaoId: item.variacaoId || '',
                         quantity: item.quantidade,
                         cor: item.cor || '',
                         tamanho: item.tamanho || ''
