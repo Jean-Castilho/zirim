@@ -5,7 +5,6 @@
     max-width: 1400px;
     margin: 0 var(--espacamento-md);
     font-family: var(--fonte-principal);
-    background-color: var(--cor-fundo-site);
 }
 
 .product-details-container {
@@ -91,7 +90,7 @@
 .thumbnail.active {
     border-color: var(--cor-secundaria);
     transform: translateY(-2px);
-    box-shadow: var(--sombra-media);
+    box-shadow: var(--sombra-suave);
 }
 
 /* Info Section */

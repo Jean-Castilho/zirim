@@ -151,9 +151,12 @@
     width: 25px;
     height: 3px;
     margin: 5px auto;
-    background-color: var(--cor-destaque);
+    background-color: var(--cor-texto-claro);
     -webkit-transition: all 0.3s ease-in-out;
     transition: all 0.3s ease-in-out;
+}
+.active .bar{
+    background-color: var(--cor-destaque);
 }
 
 @media (max-width: 968px) {
