@@ -11,7 +11,7 @@
 .product-details-container {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    margin-bottom: var(--espacamento-xl);
+    margin: var(--espacamento-md);
 }
 
 /* Gallery Section */
@@ -409,7 +409,7 @@
     background: var(--cor-fundo-claro);
     padding: var(--espacamento-xl) var(--espacamento-xl);
     border-radius: var(--raio-grande);
-    margin-top: var(--espacamento-xl);
+    margin: var(--espacamento-sm);
     box-shadow: var(--sombra-suave);
     border: 1px solid var(--cor-borda);
 }
@@ -597,7 +597,7 @@
     }
 
     .expanded-description {
-        padding: var(--espacamento-lg);
+        padding: var(--espacamento-md);
     }
 }
 

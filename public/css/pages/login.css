@@ -3,10 +3,8 @@
     display: flex;
     justify-content: center;
     align-items: center;
-    min-height: 90vh;
-    /* Ajuste conforme a altura do seu header */
+    min-height: 85vh;
     background-color: var(--cor-fundo-site);
-    padding: var(--espacamento-grande);
   }
 
   .login-container {
@@ -152,15 +150,13 @@
   }
 
   .register-prompt {
-    margin-top: var(--espacamento-grande);
+    margin-top: var(--espacamento-md);
     color: var(--cor-texto-medio);
   }
 
   @media (max-width: 600px){
-
     .login-container{
       padding: 1rem 1rem; 
-      margin: 1.4rem;
-
+      margin: 0px 1rem;
     }    
   }

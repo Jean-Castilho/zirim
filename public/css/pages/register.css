@@ -12,15 +12,15 @@
     display: flex;
     justify-content: center;
     align-items: center;
-    margin-top: 2rem;
+    margin-top: 1rem;
     min-height: 78vh;
     background-color: var(--cor-fundo-site);
-    padding: var(--espacamento-grande);
+    padding: var(--espacamento-md);
   }
 
   .register-container {
     background-color: #fff;
-    padding:  1.5rem 2rem 2rem;
+    padding:  1.5rem 1rem 1rem;
     border-radius: 16px;
     box-shadow: var(--sombra-suave);
     width: 100%;
@@ -135,6 +135,6 @@
   }
 
   .login-prompt {
-    margin-top: var(--espacamento-grande);
+    margin-top: var(--espacamento-md);
     color: var(--cor-texto-medio);
   }
