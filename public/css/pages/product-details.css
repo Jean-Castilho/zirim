@@ -538,6 +538,7 @@
     }
 
     .selectors {
+        align-items: center;
         gap: var(--espacamento-md);
         margin: 20px 0px 0px var(--espacamento-md);
     }
