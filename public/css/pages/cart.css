@@ -180,6 +180,22 @@
   height: 72px;
 }
 
+a.item-product-body {
+  color: inherit;
+  text-decoration: none;
+}
+
+a.item-product-body:hover .item-name,
+a.item-product-body:focus-visible .item-name {
+  text-decoration: underline;
+}
+
+a.item-product-body:focus-visible {
+  outline: 2px solid var(--cor-primaria);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
 .item-product-body .item-name {
   margin-bottom: 4px;
 }

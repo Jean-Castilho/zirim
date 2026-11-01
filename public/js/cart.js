@@ -716,7 +716,7 @@
                                 <input type="checkbox" class="item-checkbox" data-index="${index}" ${item.selected ? 'checked' : ''} aria-label="Selecionar ${escapeHtml(item.nome)}">
                             </td>
                             <td class="item-product" data-label="Produto">
-                                <div class="item-product-body">
+                                <a href="/product/${escapeHtml(encodeURIComponent(item.productId))}" class="item-product-body">
                                     <div class="item-image">
                                         <img src="${escapeHtml(item.imagem || '/img/placeholder-product.svg')}" alt="${escapeHtml(item.nome)}">
                                     </div>
@@ -724,7 +724,7 @@
                                         <h3 class="item-name">${escapeHtml(item.nome)}</h3>
                                         <p class="item-variation">${escapeHtml(item.cor)} ${item.tamanho ? '| ' + escapeHtml(item.tamanho) : ''}</p>
                                     </div>
-                                </div>
+                                </a>
                             </td>
                             <td class="item-price" data-label="Preço">R$ ${item.preco.toFixed(2)}</td>
                             <td class="item-qty" data-label="Quantidade">
