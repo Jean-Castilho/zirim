@@ -1,7 +1,7 @@
 import { randomInt } from "crypto";
 import OtpRepository from "../repository/otp.repository.js";
 
-const OTP_LIFETIME_MINUTES = 15;
+export const OTP_LIFETIME_MINUTES = 15;
 const otpRepository = new OtpRepository();
 
 /** Gera um código OTP numérico de 6 dígitos seguro. */

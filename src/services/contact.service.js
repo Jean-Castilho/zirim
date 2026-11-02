@@ -2,7 +2,9 @@ import dotenv from "dotenv";
 import nodemailer from "nodemailer";
 
 import { ValidationError, ExternalServiceError } from "../utils/errors.js";
-import { storeOtpCode, generateOtpCode } from "./otp.service.js";
+import { storeOtpCode, generateOtpCode, OTP_LIFETIME_MINUTES } from "./otp.service.js";
+import { STORE_NAME } from "../config/store.js";
+import { buildOtpEmail } from "../utils/otp-email.js";
 
 dotenv.config();
 
@@ -92,11 +94,18 @@ export const sendEmailOtp = async (email) => {
   const otp = generateOtpCode();
   await storeOtpCode(email, otp);
 
+  const { subject, text, html } = buildOtpEmail({
+    code: otp,
+    storeName: STORE_NAME,
+    lifetimeMinutes: OTP_LIFETIME_MINUTES,
+  });
+
   const mailOptions = {
     from: process.env.EMAIL_FROM,
     to: email,
-    subject: "Seu código OTP",
-    text: `Seu código OTP é: ${otp}`,
+    subject,
+    text,
+    html,
   };
 
   try {
