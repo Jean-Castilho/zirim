@@ -313,6 +313,13 @@ body:has(.delivery-container, .delivery-page) {
     width: 100%;
 }
 
+/* Remove os elementos de controle e rodapé do Google Maps (gmnoprint, gm-style-cc e gm-control-active) */
+#map .gmnoprint,
+#map .gm-style-cc,
+#map .gm-control-active {
+    display: none !important;
+}
+
 /* Indicador flutuante de monitoramento em tempo real */
 .map-live-indicator {
     position: absolute;
@@ -514,6 +521,63 @@ body:has(.delivery-container, .delivery-page) {
         height: 55%;
         width: 100%;
     }
+
+    /* Botão de expandir/recolher o mapa (só no celular) */
+    .delivery-map-container .map-expand-toggle {
+        display: flex;
+    }
+
+    .delivery-map-container.is-map-expanded {
+        position: fixed;
+        inset: 0;
+        height: 100vh;
+        height: 100dvh;
+        width: 100%;
+        z-index: 2000;
+    }
+
+    .delivery-map-container.is-map-expanded .map-expand-toggle svg {
+        transform: rotate(180deg);
+    }
+}
+
+/* Botão de expandir o mapa: oculto no desktop */
+.map-expand-toggle {
+    display: none;
+    position: absolute;
+    bottom: 0.75rem;
+    left: 85%;
+    transform: translateX(-50%);
+    z-index: 1001;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid var(--border-color);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(8px);
+    color: var(--text-primary);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.map-expand-toggle svg {
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: transform 0.25s ease;
+}
+
+.map-expand-toggle:focus-visible {
+    outline: 3px solid var(--primary-color, #0284c7);
+    outline-offset: 2px;
 }
 
 /* Painel do Entregador (Mobile-First) */

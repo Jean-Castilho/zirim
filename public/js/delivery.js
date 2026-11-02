@@ -11,6 +11,15 @@
           default: { color: '#64748b', label: 'Aguard. pgto' }
       };
 
+      // Mapa sem dados cartográficos: sem rótulos, pontos de interesse, transporte, bairros, lotes
+      // nem divisas administrativas. Mantém apenas a geometria de ruas, água e terreno.
+      const MAP_STYLES = [
+          { elementType: 'labels', stylers: [{ visibility: 'off' }] },
+          { featureType: 'poi', elementType: 'all', stylers: [{ visibility: 'off' }] },
+          { featureType: 'transit', elementType: 'all', stylers: [{ visibility: 'off' }] },
+          { featureType: 'administrative', elementType: 'all', stylers: [{ visibility: 'off' }] }
+      ];
+
       let map;
       let bounds;
       let activeInfoWindow = null;
@@ -47,7 +56,9 @@
               mapTypeControl: false,
               streetViewControl: false,
               fullscreenControl: false,
-              zoomControl: true
+              zoomControl: false,
+              panControl: false,
+              styles: MAP_STYLES
           });
 
           routeService = new google.maps.DirectionsService();
@@ -360,6 +371,30 @@
                   Number.parseFloat(card.dataset.lng),
                   card.dataset.orderId
               ));
+          });
+          initMapExpandToggle();
+      }
+
+      // Expandir/recolher o mapa no celular (o CSS só exibe o botão em telas pequenas).
+      function initMapExpandToggle() {
+          const container = document.querySelector('.delivery-map-container');
+          const toggle = document.getElementById('map-expand-toggle');
+          if (!container || !toggle) return;
+
+          const setExpanded = (expanded) => {
+              container.classList.toggle('is-map-expanded', expanded);
+              toggle.setAttribute('aria-expanded', String(expanded));
+              toggle.setAttribute('aria-label', expanded ? 'Recolher mapa' : 'Expandir mapa');
+              // Mapa muda de tamanho: avisa o Google Maps para redesenhar e manter o enquadramento
+              if (map && window.google?.maps) {
+                  google.maps.event.trigger(map, 'resize');
+                  if (!expanded && bounds && !bounds.isEmpty()) map.fitBounds(bounds, { top: 40, right: 40, bottom: 40, left: 40 });
+              }
+          };
+
+          toggle.addEventListener('click', () => setExpanded(!container.classList.contains('is-map-expanded')));
+          document.addEventListener('keydown', (event) => {
+              if (event.key === 'Escape' && container.classList.contains('is-map-expanded')) setExpanded(false);
           });
       }
 
