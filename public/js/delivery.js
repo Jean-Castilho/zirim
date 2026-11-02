@@ -11,13 +11,21 @@
           default: { color: '#64748b', label: 'Aguard. pgto' }
       };
 
-      // Mapa sem dados cartográficos: sem rótulos, pontos de interesse, transporte, bairros, lotes
-      // nem divisas administrativas. Mantém apenas a geometria de ruas, água e terreno.
+      // Mapa de entregas com referências para o entregador localizar o endereço:
+      // nomes de ruas e vias, bairros, pontos de referência (POIs) e transporte ficam visíveis.
+      // Lotes e divisas administrativas continuam ocultos para não poluir o mapa.
       const MAP_STYLES = [
-          { elementType: 'labels', stylers: [{ visibility: 'off' }] },
-          { featureType: 'poi', elementType: 'all', stylers: [{ visibility: 'off' }] },
-          { featureType: 'transit', elementType: 'all', stylers: [{ visibility: 'off' }] },
-          { featureType: 'administrative', elementType: 'all', stylers: [{ visibility: 'off' }] }
+          { featureType: 'road', elementType: 'geometry', stylers: [{ visibility: 'on' }] },
+          { featureType: 'road', elementType: 'labels', stylers: [{ visibility: 'on' }] },
+          { featureType: 'road.highway', elementType: 'labels', stylers: [{ visibility: 'on' }] },
+          { featureType: 'road.arterial', elementType: 'labels', stylers: [{ visibility: 'on' }] },
+          { featureType: 'road.local', elementType: 'labels', stylers: [{ visibility: 'on' }] },
+          { featureType: 'administrative.neighborhood', elementType: 'labels', stylers: [{ visibility: 'on' }] },
+          { featureType: 'administrative.locality', elementType: 'labels', stylers: [{ visibility: 'on' }] },
+          { featureType: 'poi', elementType: 'labels', stylers: [{ visibility: 'on' }] },
+          { featureType: 'poi.business', elementType: 'labels', stylers: [{ visibility: 'on' }] },
+          { featureType: 'transit', elementType: 'labels', stylers: [{ visibility: 'on' }] },
+          { featureType: 'transit.station', elementType: 'labels', stylers: [{ visibility: 'on' }] }
       ];
 
       let map;
