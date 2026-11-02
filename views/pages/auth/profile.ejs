@@ -2,59 +2,63 @@
 <section class="profile-page">
   <div class="profile-container">
     <div class="profile-content">
-      <div class="user-info-card">
+
+      <aside class="user-info-card" aria-labelledby="profile-info-title">
+        <h2 id="profile-info-title" class="visually-hidden">Dados da conta</h2>
+
         <div class="profile-avatar-container">
-          <div class="profile-avatar">
+          <div class="profile-avatar" aria-hidden="true">
             <%= user?.name ? user.name.charAt(0).toUpperCase() : 'U' %>
           </div>
         </div>
 
-        <div class="info-group">
-          
-          <strong>Nome:</strong>
-          <p>
-            <%= user?.name || 'Não informado' %>
-          </p>
-        </div>
-        <div class="info-group">
-          <strong>Email:</strong>
-          <p>
-            <%= user?.email?.endereco || 'Não informado' %>
-            <% if (user?.email?.endereco) { %>
-              <% if (user?.email?.verified) { %>
-                <span class="badge verified">Verificado</span>
-              <% } else { %>
-                <a class="badge unverified" href="/verify-contact?type=email" aria-label="Não verificado. Solicitar código por e-mail">Não verificado</a>
+        <dl class="info-list">
+          <div class="info-row">
+            <dt>Nome</dt>
+            <dd class="info-value"><%= user?.name || 'Não informado' %></dd>
+          </div>
+
+          <div class="info-row">
+            <dt>Email</dt>
+            <dd class="info-value"><%= user?.email?.endereco || 'Não informado' %></dd>
+            <div class="info-action">
+              <% if (user?.email?.endereco) { %>
+                <% if (user?.email?.verified) { %>
+                  <span class="badge verified">Verificado</span>
+                <% } else { %>
+                  <a class="badge unverified" href="/verify-contact?type=email" aria-label="Não verificado. Solicitar código por e-mail">Não verificado</a>
+                <% } %>
               <% } %>
-            <% } %>
-          </p>
-        </div>
-        <div class="info-group">
-          <strong>Telefone:</strong>
-          <p>
-            <%= user?.phone?.number || 'Não informado' %>
-            <% if (user?.phone?.number) { %>
-              <% if (user?.phone?.verified) { %>
-                <span class="badge verified">Verificado</span>
-              <% } else { %>
-                <a class="badge unverified" href="/verify-contact?type=phone" aria-label="Não verificado. Solicitar código pelo WhatsApp">Não verificado</a>
+            </div>
+          </div>
+
+          <div class="info-row">
+            <dt>Telefone</dt>
+            <dd class="info-value"><%= user?.phone?.number || 'Não informado' %></dd>
+            <div class="info-action">
+              <% if (user?.phone?.number) { %>
+                <% if (user?.phone?.verified) { %>
+                  <span class="badge verified">Verificado</span>
+                <% } else { %>
+                  <a class="badge unverified" href="/verify-contact?type=phone" aria-label="Não verificado. Solicitar código pelo WhatsApp">Não verificado</a>
+                <% } %>
               <% } %>
-            <% } %>
-          </p>
-        </div>
-        <div class="info-group">
-          <strong>Cargo:</strong>
-          <p>
-            <%= user?.role ==='admin' ? 'Administrador' : ((user?.role === 'entregador' || user?.role === 'delivery') ? 'Entregador' : 'Usuário') %>
-          </p>
-        </div>
+            </div>
+          </div>
+
+          <div class="info-row">
+            <dt>Cargo</dt>
+            <dd class="info-value"><%= user?.role === 'admin' ? 'Administrador' : ((user?.role === 'entregador' || user?.role === 'delivery') ? 'Entregador' : 'Usuário') %></dd>
+          </div>
+        </dl>
+
         <div class="profile-actions">
           <form method="post" action="/logout" class="logout-form">
             <input type="hidden" name="_csrf" value="<%= csrfToken %>">
             <button type="submit" class="btn-logout">Sair da Conta</button>
           </form>
         </div>
-      </div>
+      </aside>
 
       <div class="user-orders-card">
         <h2>Meus Pedidos</h2>
@@ -70,7 +74,7 @@
                 </div>
                 <div class="order-details">
                   <div class="order-status <%= order.status || 'pendente' %>">
-                    <% 
+                    <%
                       let statusLabel = 'Aguardando Pagamento';
                       if (order.status === 'pago') statusLabel = 'Pago / Preparando';
                       else if (order.status === 'preparado') statusLabel = 'Pronto p/ Envio';
@@ -112,6 +116,7 @@
           <p class="no-orders">Você ainda não realizou nenhum pedido.</p>
         <% } %>
       </div>
+
     </div>
   </div>
 </section>

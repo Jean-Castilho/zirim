@@ -1,371 +1,407 @@
-/* Estilos da página auth/profile.ejs (migrados do <style> inline da View) */
-  .profile-page {
-    display: flex;
-    justify-content: center;
-    padding: var(--espacamento-grande);
-    background-color: var(--cor-fundo-site);
-    min-height: 78vh;
-  }
+/* Estilos da página auth/profile.ejs
+   Layout em CSS Grid, responsivo (mobile-first).
+   - Mobile: cards empilhados; cada linha de contato empilha rótulo, valor e ação.
+   - ≥ 900px: card de dados fixo à esquerda (sticky) e pedidos à direita.
+   - ≥ 600px: linhas de contato em grid de 3 colunas, com a coluna de ação
+     com largura fixa, para que os botões de verificação fiquem alinhados. */
 
-  .profile-container {
-    width: 100%;
-    margin-top: 20px;
-    max-width: 1200px;
-    background-color: transparent;
-    padding: var(--espacamento-grande);
-  }
+.profile-page {
+  display: block;
+  padding: var(--espacamento-md);
+  background-color: var(--cor-fundo-site);
+  min-height: 78vh;
+}
 
-  .profile-title {
-    color: var(--cor-primaria);
-    font-family: var(--fonte-titulo);
-    margin-bottom: var(--espacamento-sm);
-    text-align: center;
-    font-weight: 700;
-    font-size: 1.8rem;
-  }
+.profile-container {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+}
 
-  .profile-message {
-    color: var(--cor-texto-medio);
-    text-align: center;
-    margin-bottom: var(--espacamento-lg);
-  }
+.profile-content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espacamento-md);
+  align-items: start;
+}
 
-  .profile-content {
-    display: flex;
-    flex-direction: column;
-    gap: var(--espacamento-grande);
-  }
+/* ---------- Cards ---------- */
 
-  .user-info-card,
-  .user-orders-card {
-    background-color: #fff;
-    border: 1px solid var(--cor-borda);
-    border-radius: var(--raio-grande);
-    padding: var(--espacamento-lg);
-    box-shadow: var(--sombra-suave);
-    margin: 15px;
-  }
+.user-info-card {
+  container-type: inline-size;
+}
 
-  .user-info-card h2,
-  .user-orders-card h2 {
-    color: var(--cor-primaria);
-    margin: var(--espacamento-md);
-    font-size: 1.25rem;
-    display: flex;
-    align-items: center;
-    gap: var(--espacamento-sm);
-    border-bottom: 2px solid var(--cor-fundo-site);
-    padding-bottom: var(--espacamento-md);
-  }
+.user-info-card,
+.user-orders-card {
+  min-width: 0;
+  background-color: var(--cor-fundo-claro);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-grande);
+  padding: var(--espacamento-lg) var(--espacamento-md);
+  box-shadow: var(--sombra-suave);
+}
 
-  .profile-avatar-container {
-    display: flex;
-    justify-content: center;
-    padding: 0rem 0rem 2rem;
-    margin-bottom: var(--espacamento-grande);
-  }
+.user-orders-card h2 {
+  color: var(--cor-primaria);
+  margin: 0 0 var(--espacamento-md);
+  font-size: 1.25rem;
+  padding-bottom: var(--espacamento-md);
+  border-bottom: 2px solid var(--cor-fundo-site);
+}
 
-  .profile-avatar {
-    width: 80px;
-    height: 80px;
-    background: linear-gradient(135deg, var(--cor-primaria), #333);
-    color: white;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 2.2rem;
-    font-weight: bold;
-    box-shadow: var(--sombra-media);
-    border: 3px solid #fff;
-  }
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
 
-  .info-group {
-    margin-bottom: 1.2rem;
-    display: flex;
-    flex-direction: column;
-  }
+/* ---------- Avatar ---------- */
 
-  .info-group strong {
-    color: var(--cor-texto-suave);
-    font-size: 0.75rem;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-  }
+.profile-avatar-container {
+  display: flex;
+  justify-content: center;
+  margin-bottom: var(--espacamento-md);
+}
 
-  .info-group p {
-    color: #444;
-    margin: 0;
-    font-size: 1rem;
-    font-weight: 500;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    word-break: break-all;
-  }
+.profile-avatar {
+  width: 90px;
+  height: 90px;
+  background: linear-gradient(135deg, var(--cor-primaria), #333);
+  color: #fff;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.2rem;
+  font-weight: 700;
+  box-shadow: var(--sombra-media);
+  border: 3px solid #fff;
+}
 
-  .badge {
-    font-size: 0.7rem;
-    padding: 4px 10px;
-    border-radius: 20px;
-    color: white;
-    font-weight: 500;
-    text-transform: uppercase;
-    letter-spacing: 0.3px;
-  }
+/* ---------- Dados da conta (grid alinhado) ---------- */
 
-  .badge.verified {
-    background-color: var(--cor-sucesso);
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-  }
+.info-list {
+  margin: 0;
+  display: grid;
+  gap: 0;
+}
 
-  .badge.unverified {
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-    background-color: var(--cor-erro);
-  }
+.info-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "label"
+    "value"
+    "action";
+  gap: 6px;
+  align-items: center;
+  padding: var(--espacamento-md) 0;
+  border-bottom: 1px solid var(--cor-borda);
+}
 
-  a.badge.unverified {
-    display: inline-block;
-    text-decoration: none;
-    transition: filter 0.2s ease, transform 0.2s ease;
-  }
+.info-row:last-child {
+  border-bottom: 0;
+}
 
-  a.badge.unverified:hover,
-  a.badge.unverified:focus-visible {
-    filter: brightness(0.88);
-    transform: translateY(-1px);
-    outline: 2px solid var(--cor-erro);
-    outline-offset: 2px;
-  }
+.info-row dt {
+  grid-area: label;
+  color: var(--cor-texto-suave);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
 
-  .btn-logout {
-    display: block;
-    border: 2px solid var(--cor-destaque);
-    color: var(--cor-destaque);
-    background-color: transparent;
-    padding: 12px;
-    text-decoration: none;
-    border-radius: 8px;
-    font-weight: 600;
-    transition: background-color 0.3s;
-    text-align: center;
-  }
+.info-value {
+  grid-area: value;
+  margin: 0;
+  min-width: 0;
+  color: var(--cor-texto-escuro);
+  font-size: 1rem;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
 
-  .btn-logout:hover {
-    background-color: var(--cor-destaque);
-    color: #fff;
-  }
+.info-action {
+  grid-area: action;
+  display: flex;
+  justify-content: flex-start;
+  min-height: 2.25rem;
+}
 
-  .orders-list {
-    list-style-type: none;
-    padding: 0;
-    margin: 0;
-    display: flex;
-    flex-direction: column;
-    gap: var(--espacamento-md);
-  }
+/* Badges de verificação: mesma altura e largura em todas as linhas */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 2.25rem;
+  padding: 0 var(--espacamento-md);
+  border-radius: var(--raio-botao);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  text-align: center;
+  white-space: nowrap;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
 
-  .order-item {
-    background-color: #fff;
-    border: 1px solid var(--cor-borda);
-    border-radius: var(--raio-padrao);
-    padding: var(--espacamento-md);
-    display: flex;
-    flex-direction: column;
-    gap: var(--espacamento-sm);
-    transition: var(--transicao-suave);
-  }
+.badge.verified {
+  background-color: var(--cor-sucesso);
+}
 
-  .order-item:hover {
-    transform: translateY(-2px);
-    box-shadow: var(--sombra-media);
-    border-color: var(--cor-borda-forte);
-  }
+.badge.unverified {
+  background-color: var(--cor-erro);
+  text-decoration: none;
+  transition: filter 0.2s ease, transform 0.2s ease;
+}
 
-  .order-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding-bottom: var(--espacamento-xs);
-    margin-bottom: 4px;
-    border-bottom: 1px solid var(--cor-fundo-site);
-  }
+a.badge.unverified:hover,
+a.badge.unverified:focus-visible {
+  filter: brightness(0.88);
+  transform: translateY(-1px);
+  outline: 2px solid var(--cor-erro);
+  outline-offset: 2px;
+}
 
-  .order-header strong {
-    color: var(--cor-texto-escuro);
-    font-size: 1rem;
-  }
+/* ---------- Sair ---------- */
 
-  .order-date {
-    color: var(--cor-texto-escuro);
-    font-size: 0.9rem;
-  }
+.profile-actions {
+  padding-top: var(--espacamento-md);
+  border-top: 1px solid var(--cor-borda);
+}
 
-  .order-details {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-
-  .order-status {
-    font-weight: 600;
-    padding: 6px 12px;
-    border-radius: 6px;
-    font-size: 0.75rem;
-    text-transform: capitalize;
-    display: inline-block;
-  }
-
-  .order-status.pago {
-    color: var(--cor-sucesso);
-    background-color: #e6fffa;
-    border: 1px solid #b2f5ea;
-  }
-
-  .order-status.preparado {
-    color: #d97706;
-    background-color: #fffbeb;
-    border: 1px solid #fde68a;
-  }
-
-  .order-status.em_rota {
-    color: #0284c7;
-    background-color: #f0f9ff;
-    border: 1px solid #bae6fd;
-  }
-
-  .order-status.entregue {
-    color: #166534;
-    background-color: #f0fdf4;
-    border: 1px solid #bbf7d0;
-  }
-
-  .order-status.pendente {
-    color: var(--cor-alerta);
-    background-color: #fffaf0;
-    border: 1px solid #feebc8;
-  }
-
-  .order-pin-container {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    background: #f0fdf4;
-    border: 1px dashed #20c997;
-    border-radius: 6px;
-    padding: 4px 10px;
-    margin-top: 8px;
-  }
-
-  .order-status.cancelado {
-    color: var(--cor-erro);
-    background-color: #fff5f5;
-    border: 1px solid #fed7d7;
-  }
-
-  .order-status.expirado {
-    color: var(--cor-erro);
-    background-color: #fff5f5;
-    border: 1px solid #fed7d7;
-  }
-
-  .order-link {
-    font-size: 0.85rem;
-    color: var(--cor-info);
-    text-decoration: none;
-    font-weight: 500;
-    margin-top: 8px;
-    display: block;
-  }
-
-  .order-link:hover {
-    text-decoration: underline;
-  }
-
-  .order-total {
-    font-weight: bold;
-    color: var(--cor-primaria);
-    font-size: 1.1rem;
-  }
-
-  .no-orders {
-    color: var(--cor-texto-suave);
-    font-style: italic;
-    background-color: var(--cor-fundo-site);
-    padding: var(--espacamento-lg);
-    border-radius: var(--raio-padrao);
-    border: 2px dashed var(--cor-borda-forte);
-    text-align: center;
-    margin-top: var(--espacamento-md);
-  }
-
-  .profile-actions {
-    margin-top: 1rem;
-  }
-
-  .order-link-pay {
-    color: var(--cor-destaque) !important;
-    font-weight: bold !important;
-  }
-
-  .order-link-pay-content {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-  }
-
-  .order-link-pay-icon {
-    font-size: 1rem;
-  }
-
-  @media (min-width: 768px) {
-    .profile-content {
-      flex-direction: row;
-      align-items: flex-start;
-    }
-
-    .user-info-card {
-      flex: 1;
-      position: sticky;
-      top: 20px;
-    }
-
-    .user-orders-card {
-      flex: 2;
-    }
-  }
-
-  @media (max-width: 600px) {
-    .user-info-card,
-    .user-orders-card {
-      padding: var(--espacamento-md);
-    }
-
-    .profile-title {
-      margin: var(--espacamento-medio);
-    }
-
-  .info-group p {
-    flex-direction: column;
-  }
-    .profile-container {
-      padding: 0px;
-      margin: 15px;
-      border: none;
-      box-shadow: none;
-    }
-  }
-
-/* Botão "Sair da Conta" é um formulário POST: ocupa a largura do link antigo */
 .profile-actions .logout-form {
   display: block;
   margin: 0;
 }
 
-.profile-actions .logout-form .btn-logout {
+.btn-logout {
+  display: block;
   width: 100%;
+  box-sizing: border-box;
+  border: 2px solid var(--cor-destaque);
+  color: var(--cor-destaque);
+  background-color: transparent;
+  padding: 12px;
+  border-radius: var(--raio-botao);
   font: inherit;
   font-weight: 600;
+  text-align: center;
   cursor: pointer;
+  transition: background-color 0.3s, color 0.3s;
+}
+
+.btn-logout:hover {
+  background-color: var(--cor-destaque);
+  color: #fff;
+}
+
+/* ---------- Pedidos ---------- */
+
+.orders-list {
+  list-style-type: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacamento-md);
+}
+
+.order-item {
+  background-color: var(--cor-fundo-claro);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-padrao);
+  padding: var(--espacamento-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacamento-sm);
+  transition: var(--transicao-suave);
+}
+
+.order-item:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--sombra-media);
+  border-color: var(--cor-borda-forte);
+}
+
+.order-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--espacamento-xs) var(--espacamento-sm);
+  padding-bottom: var(--espacamento-xs);
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--cor-fundo-site);
+}
+
+.order-header strong {
+  color: var(--cor-texto-escuro);
+  font-size: 1rem;
+}
+
+.order-date {
+  color: var(--cor-texto-escuro);
+  font-size: 0.9rem;
+}
+
+.order-details {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--espacamento-sm);
+}
+
+.order-status {
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  text-transform: capitalize;
+  display: inline-block;
+}
+
+.order-status.pago {
+  color: var(--cor-sucesso);
+  background-color: #e6fffa;
+  border: 1px solid #b2f5ea;
+}
+
+.order-status.preparado {
+  color: #d97706;
+  background-color: #fffbeb;
+  border: 1px solid #fde68a;
+}
+
+.order-status.em_rota {
+  color: #0284c7;
+  background-color: #f0f9ff;
+  border: 1px solid #bae6fd;
+}
+
+.order-status.entregue {
+  color: #166534;
+  background-color: #f0fdf4;
+  border: 1px solid #bbf7d0;
+}
+
+.order-status.pendente {
+  color: var(--cor-alerta);
+  background-color: #fffaf0;
+  border: 1px solid #feebc8;
+}
+
+.order-status.cancelado,
+.order-status.expirado {
+  color: var(--cor-erro);
+  background-color: #fff5f5;
+  border: 1px solid #fed7d7;
+}
+
+.order-pin-container {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #f0fdf4;
+  border: 1px dashed #20c997;
+  border-radius: 6px;
+  padding: 4px 10px;
+  margin-top: 8px;
+}
+
+.order-link {
+  font-size: 0.85rem;
+  color: var(--cor-info);
+  text-decoration: none;
+  font-weight: 500;
+  margin-top: 8px;
+  display: block;
+}
+
+.order-link:hover {
+  text-decoration: underline;
+}
+
+.order-link-pay {
+  color: var(--cor-destaque) !important;
+  font-weight: 700 !important;
+}
+
+.order-link-pay-content {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.order-link-pay-icon {
+  font-size: 1rem;
+}
+
+.order-total {
+  font-weight: 700;
+  color: var(--cor-primaria);
+  font-size: 1.1rem;
+}
+
+.no-orders {
+  color: var(--cor-texto-suave);
+  font-style: italic;
+  background-color: var(--cor-fundo-site);
+  padding: var(--espacamento-lg);
+  border-radius: var(--raio-padrao);
+  border: 2px dashed var(--cor-borda-forte);
+  text-align: center;
+  margin: var(--espacamento-md) 0 0;
+}
+
+/* ---------- Breakpoints ---------- */
+
+/* Linhas de contato em 3 colunas (rótulo | valor | ação) quando o próprio card
+   tem largura suficiente; abaixo disso, empilhadas. Usa container query para
+   não depender da largura da janela (o card é mais estreito no desktop). */
+@container (min-width: 460px) {
+  .info-row {
+    grid-template-columns: 6.5rem minmax(0, 1fr) 9.5rem;
+    grid-template-areas: "label value action";
+    gap: var(--espacamento-sm);
+  }
+
+  .info-action {
+    justify-content: flex-end;
+  }
+}
+
+/* Tablet/desktop: página em duas colunas */
+@media (min-width: 768px) {
+  .profile-page {
+    padding: var(--espacamento-lg) var(--espacamento-md);
+  }
+
+  .user-info-card,
+  .user-orders-card {
+    padding: var(--espacamento-lg);
+  }
+}
+
+@media (min-width: 900px) {
+  .profile-content {
+    grid-template-columns: minmax(300px, 380px) minmax(0, 1fr);
+    gap: var(--espacamento-lg);
+  }
+
+  .user-info-card {
+    position: sticky;
+    top: calc(var(--altura-header) + var(--espacamento-md));
+  }
 }
