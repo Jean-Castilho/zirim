@@ -16,7 +16,6 @@
   align-items: center;
   text-align: center;
   padding: 40px 20px;
-  /* Espaço mínimo entre o header sticky e o banner (fluido: menor em telas pequenas) */
   margin: var(--hero-gap-top, clamp(8px, 1vw, 12px)) 0 20px 0;
   overflow: hidden;
   color: #fff;
@@ -105,7 +104,7 @@
 }
 
 .category-card:hover {
-  transform: translateY(-4px);
+  transform: translateY(0px);
   box-shadow: var(--sombra-media);
 }
 
