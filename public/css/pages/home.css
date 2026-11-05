@@ -321,7 +321,7 @@
 @media (max-width: 500px) {
 
   .hero.preload-bg {
-    min-height: 210px;
+    min-height: 200px;
   }
 
   .hero .btn {
