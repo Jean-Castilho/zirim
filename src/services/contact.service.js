@@ -1,55 +1,17 @@
 import dotenv from "dotenv";
-import { Resend } from "resend";
 
 import { ValidationError, ExternalServiceError } from "../utils/errors.js";
 import { storeOtpCode, generateOtpCode, OTP_LIFETIME_MINUTES } from "./otp.service.js";
 import { STORE_NAME } from "../config/store.js";
 import { buildOtpEmail } from "../utils/otp-email.js";
+import { sendMail, escapeHtml } from "./mailer.js";
 
 dotenv.config();
 
 /**
- * Envio de OTP por e-mail via API do Resend (HTTPS, porta 443).
- * Não depende de SMTP, então não sofre com bloqueio de portas 465/587 em
- * hospedagens como o Render e tem entregabilidade melhor que o SMTP do Gmail.
+ * E-mails transacionais (OTP, redefinição de senha, feedback) enviados via SMTP
+ * com Nodemailer. Ver ./mailer.js para a configuração (SMTP_*, EMAIL_FROM).
  */
-const RESEND_TIMEOUT_MS = 15000;
-let resendClient = null;
-
-const getResendClient = () => {
-  if (!process.env.RESEND_API_KEY) return null;
-  if (!resendClient) resendClient = new Resend(process.env.RESEND_API_KEY);
-  return resendClient;
-};
-
-const withTimeout = (promise, ms) => {
-  let timer;
-  const timeout = new Promise((_, reject) => {
-    timer = setTimeout(() => reject(new Error(`Resend não respondeu em ${ms} ms.`)), ms);
-  });
-  return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
-};
-
-const sendEmailViaResend = async ({ to, subject, html, text }) => {
-  const resend = getResendClient();
-  const from = process.env.EMAIL_FROM;
-
-  if (!resend || !from) {
-    console.error("Resend não configurado: defina RESEND_API_KEY e EMAIL_FROM no .env.");
-    throw new ExternalServiceError("Serviço de e-mail indisponível no momento.", 503);
-  }
-
-  const { data, error } = await withTimeout(
-    resend.emails.send({ from, to, subject, html, text }),
-    RESEND_TIMEOUT_MS
-  );
-
-  if (error) {
-    throw new Error(`Resend recusou o envio: ${error.name || ""} ${error.message || ""}`.trim());
-  }
-
-  return data;
-};
 
 const WHATSAPP_TOKEN = process.env.WHATSAPP_TOKEN;
 const WHATSAPP_PHONE_NUMBER_ID_ENV = process.env.WHATSAPP_PHONE_NUMBER_ID;
@@ -134,7 +96,7 @@ export const sendEmailOtp = async (email) => {
   });
 
   try {
-    await sendEmailViaResend({ to: email, subject, html, text });
+    await sendMail({ to: email, subject, html, text });
   } catch (error) {
     console.error("Erro ao enviar OTP por e-mail:", error);
     throw new ExternalServiceError("Não foi possível enviar o e-mail de verificação.");
@@ -142,11 +104,12 @@ export const sendEmailOtp = async (email) => {
 };
 
 export const sendPasswordResetEmail = async (email, resetUrl) => {
-  await sendEmailViaResend({
+  const safeUrl = escapeHtml(resetUrl);
+  await sendMail({
     to: email,
-    subject: "Redefinição de senha",
-    text: `Use este link para redefinir sua senha (válido por 30 minutos): ${resetUrl}`,
-    html: `<p>Recebemos uma solicitação para redefinir sua senha.</p><p><a href="${resetUrl}">Redefinir senha</a></p><p>O link expira em 30 minutos. Se você não solicitou a redefinição, ignore este e-mail.</p>`,
+    subject: `Redefinição de senha · ${STORE_NAME}`,
+    text: `Use este link para redefinir sua senha (válido por 30 minutos): ${resetUrl}\n\nSe você não solicitou a redefinição, ignore este e-mail.`,
+    html: `<p>Recebemos uma solicitação para redefinir sua senha.</p><p><a href="${safeUrl}">Redefinir senha</a></p><p>O link expira em 30 minutos. Se você não solicitou a redefinição, ignore este e-mail.</p>`,
   });
 };
 
@@ -156,7 +119,7 @@ export const sendFeedbackEmail = async ({ email, subject, message } = {}) => {
   }
 
   try {
-    return await sendEmailViaResend({
+    return await sendMail({
       to: email,
       subject,
       text: message,
