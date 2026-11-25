@@ -115,11 +115,10 @@
     pages.forEach(page => loadFavoriteProducts(page));
   };
 
-  if (!document.body.dataset.favoritesPageInitialized) {
-    document.body.dataset.favoritesPageInitialized = 'true';
-    document.body.addEventListener('htmx:afterSwap', event => {
-      initializeFavoritesPage(event.detail.target || document);
-    });
+  window.onPageSwap('favorites-page', event => initializeFavoritesPage(event.detail.target || document));
+
+  if (!window.favoritesUpdatedListening) {
+    window.favoritesUpdatedListening = true;
     window.addEventListener('favoritesUpdated', () => initializeFavoritesPage());
   }
 

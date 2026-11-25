@@ -172,11 +172,6 @@
     initFilter();
   };
 
-  // Listener global único: a página é trocada pelo htmx sem recarregar o script
-  if (!document.body.dataset.searchLifecycleInitialized) {
-    document.body.dataset.searchLifecycleInitialized = 'true';
-    document.body.addEventListener('htmx:afterSwap', initializeSearch);
-  }
-
+  window.onPageSwap('search', initializeSearch);
   initializeSearch();
 })();

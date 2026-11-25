@@ -42,7 +42,17 @@
 
           <div class="product-image-wrapper">
 
-            <img src="<%= product.variacoes[0].imagens[0] && product.variacoes[0].imagens.length > 0 ? '/image/' + product.variacoes[0].imagens[0] : 'https://via.placeholder.com/40' %>" alt="<%= product.nome %>">
+            <% const coverImage = product.variacoes[0].imagens[0]; %>
+            <%# O src real vai em data-src: core/lazy-images.js baixa a foto antes de exibi-la. Enquanto isso, o skeleton anima. %>
+            <img
+              src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'%3E%3C/svg%3E"
+              data-src="<%= coverImage ? '/image/' + coverImage : '/img/placeholder-product.svg' %>"
+              data-fallback-src="/img/placeholder-product.svg"
+              alt="<%= product.nome %>"
+              width="600"
+              height="600"
+              class="product-image skeleton-loader"
+            >
 
             <button class="btn-favorite event-Favorit" data-product-id="<%= product._id %>" data-is-favorited="false" title="Favoritar">
               <i class="material-icons favorite-icon" translate="no">favorite_border</i>
@@ -66,5 +76,6 @@
   </div>
 </div>
 
+<script src="/js/core/lazy-images.js"></script>
 <script src="/js/search.js"></script>
 <script src="/js/favorited.js"></script>

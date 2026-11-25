@@ -234,14 +234,18 @@
   }
 }
 
+/* Tamanho dos cards: ajuste aqui. --card-min é a largura mínima de cada card no grid. */
 .products-grid {
+  --card-min: 200px;
+  --card-gap: 24px;
+  --product-image-height: 200px;
   display: grid;
-  gap: 30px;
+  gap: var(--card-gap);
 }
 
 @media (max-width: 2080px) {
   .products-grid {
-    grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(var(--card-min), 1fr));
   }
 }
 
@@ -255,12 +259,10 @@
   }
 
   .products-grid {
-    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-    gap: 15px;
-  }
-
-  .product-image-wrapper img {
-    height: 180px;
+    --card-min: 150px;
+    --card-gap: 14px;
+    --product-image-height: 130px;
+    grid-template-columns: repeat(auto-fill, minmax(var(--card-min), 1fr));
   }
 }
 
@@ -381,4 +383,54 @@
 /* Filtro com categoria ativa */
 .filter-dropdown-button.is-filtered {
   box-shadow: inset 0 0 0 2px #fff;
+}
+
+/* Fotos dos cards: altura fixa reserva o espaço antes do download (sem salto de layout). */
+.product-image-wrapper img.product-image {
+  display: block;
+  height: var(--product-image-height, 150px);
+  background-color: #f1f5f9;
+}
+
+/* Skeleton: faixa de brilho que atravessa o card enquanto a foto é baixada */
+.product-image-wrapper img.skeleton-loader {
+  background-image: linear-gradient(105deg,
+      #eef2f6 30%,
+      #ffffff 50%,
+      #eef2f6 70%);
+  background-size: 250% 100%;
+  background-repeat: no-repeat;
+  animation: product-skeleton-shimmer 1.6s ease-in-out infinite;
+}
+
+@keyframes product-skeleton-shimmer {
+  0% {
+    background-position: 100% 0;
+  }
+
+  100% {
+    background-position: -150% 0;
+  }
+}
+
+/* Foto pronta: fade-in suave no lugar do skeleton */
+.product-image-wrapper img.product-image.loaded {
+  animation: product-image-fade-in 0.3s ease-out;
+}
+
+@keyframes product-image-fade-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .product-image-wrapper img.skeleton-loader,
+  .product-image-wrapper img.product-image.loaded {
+    animation: none;
+  }
 }

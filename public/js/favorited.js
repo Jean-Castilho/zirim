@@ -97,7 +97,5 @@
         }
     });
 
-    document.body.addEventListener('htmx:afterSwap', (event) => {
-        initializeFavoriteButtons(event.detail.target || document);
-    });
+    window.onPageSwap('favorited', (event) => initializeFavoriteButtons(event.detail.target || document));
 })();

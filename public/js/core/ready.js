@@ -12,6 +12,20 @@ window.onPageReady = function onPageReady(fn) {
 };
 
 /**
+ * Utilitário global: executa `fn(event)` após cada troca de conteúdo do htmx (hx-boost / hx-get).
+ * Scripts de página são executados de novo a cada navegação; por isso cada `key` registra
+ * o listener uma única vez no body e a última versão de `fn` passa a ser a usada.
+ */
+window.onPageSwap = function onPageSwap(key, fn) {
+  const handlers = (window.zirimPageSwapHandlers ||= new Map());
+  const alreadyRegistered = handlers.has(key);
+  handlers.set(key, fn);
+  if (alreadyRegistered) return;
+
+  document.body.addEventListener('htmx:afterSwap', (event) => handlers.get(key)(event));
+};
+
+/**
  * Marca <html class="icons-ready"> quando a fonte Material Icons carregou
  * (ou após 3s, para nunca deixar os ícones invisíveis se a CDN falhar).
  * Combina com o CSS que reserva o espaço dos ícones no carregamento inicial.

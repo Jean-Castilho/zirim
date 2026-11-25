@@ -103,8 +103,8 @@
   if (!document.body.dataset.checkoutLifecycleInitialized) {
     document.body.dataset.checkoutLifecycleInitialized = 'true';
     document.body.addEventListener('htmx:beforeSwap', clearStatusPolling);
-    document.body.addEventListener('htmx:afterSwap', initializeCheckoutPage);
   }
+  window.onPageSwap('checkout', initializeCheckoutPage);
 
   initializeCheckoutPage();
 })();
