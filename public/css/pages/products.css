@@ -259,9 +259,9 @@
   }
 
   .products-grid {
-    --card-min: 150px;
+    --card-min: 130px;
     --card-gap: 14px;
-    --product-image-height: 130px;
+    --product-image-height: 140px;
     grid-template-columns: repeat(auto-fill, minmax(var(--card-min), 1fr));
   }
 }
