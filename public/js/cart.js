@@ -726,7 +726,6 @@
                                     </div>
                                 </a>
                             </td>
-                            <td class="item-price" data-label="Preço">R$ ${item.preco.toFixed(2)}</td>
                             <td class="item-qty" data-label="Quantidade">
                                 <div class="quantity-control">
                                     <button class="qty-btn" data-index="${index}" data-change="-1" aria-label="Diminuir quantidade">-</button>
