@@ -87,7 +87,7 @@
   justify-content: space-between;
   align-items: center;
   margin: 0.5rem 0 1.5rem;
-  font-size: 0.9rem;
+  font-size: 0.8rem;
 }
 
 .remember-me {
@@ -118,7 +118,7 @@
 .btn-primary {
   background-color: var(--cor-secundaria);
   color: var(--cor-texto-claro);
-  padding: 1rem var(--espacamento-md);
+  padding: 1rem var(--espacamento-xs);
   border: none;
   border-radius: 8px;
   cursor: pointer;
@@ -166,6 +166,6 @@
 
   .login-container {
     padding: 1rem 1rem;
-    margin: 0px 2.8rem;
+    margin: 0px 2.4rem;
   }
 }
