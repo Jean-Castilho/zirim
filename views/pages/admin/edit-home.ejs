@@ -236,6 +236,72 @@
             </div>
         </div>
 
+        <!-- Painel de Gerenciamento de Destaques -->
+        <div class="panel">
+            <div class="panel-header">
+                <h2>Destaques da Página Inicial</h2>
+            </div>
+            <div class="panel-body">
+                <% const savedHighlights = locals.homePageData?.banner?.highlights || []; %>
+
+                <% if (savedHighlights.length < 4) { %>
+                    <form action="/updateHighlightHome" method="POST" enctype="multipart/form-data"
+                        hx-post="/updateHighlightHome" hx-encoding="multipart/form-data" hx-swap="none"
+                        hx-disabled-elt="find .btn-submit">
+                        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+                        <div class="form-group">
+                            <label for="highlightTitle">Nome do Destaque</label>
+                            <input type="text" id="highlightTitle" name="title" placeholder="Ex: Novidades da temporada">
+                        </div>
+                        <div class="form-group">
+                            <label for="highlightLink">Link de Destino</label>
+                            <input type="text" id="highlightLink" name="link" value="/products">
+                        </div>
+                        <div class="form-group">
+                            <label for="highlightImage">Imagem do Destaque (4:3)</label>
+                            <input type="file" id="highlightImage" name="highlightImage" accept="image/*" required>
+                        </div>
+
+                        <button type="submit" class="btn-submit">Adicionar Destaque</button>
+                    </form>
+                <% } else { %>
+                    <p>Limite de 4 destaques atingido. Remova um destaque para adicionar outro.</p>
+                <% } %>
+
+                <% if (savedHighlights.length > 0) { %>
+                    <div class="categories-list-section">
+                        <h3 class="categories-list-title">Destaques Cadastrados (<%= savedHighlights.length %>/4)</h3>
+                        <div class="categories-grid">
+                            <% savedHighlights.forEach(highlight => {
+                                const highlightImg = highlight.imageUrl?.startsWith('http')
+                                    ? highlight.imageUrl
+                                    : ('/image/' + highlight.imageUrl);
+                            %>
+                                <div class="category-preview-card category-card-item">
+                                    <img src="<%= highlightImg %>" alt="<%= highlight.title || 'Destaque' %>">
+                                    <div class="category-card-content">
+                                        <div class="category-card-details">
+                                            <h3><%= highlight.title || 'Destaque' %></h3>
+                                            <small><%= highlight.link || '/products' %></small>
+                                        </div>
+                                        <form action="/deleteHighlightHome/<%= highlight.id %>" method="POST"
+                                            class="category-delete-form"
+                                            data-confirm="Remover este destaque da página inicial?">
+                                            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                            <button type="submit" class="btn-delete-category" title="Remover Destaque">
+                                                Remover
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                            <% }) %>
+                        </div>
+                    </div>
+                <% } %>
+            </div>
+        </div>
+
     </div>
 </div>
 

@@ -31,6 +31,7 @@ export default class BannerRepository extends BaseRepository {
             tipo: banner.tipo || "principal",
             local: banner.local || "hero",
             categories: Array.isArray(banner.categories) ? banner.categories : [],
+            highlights: Array.isArray(banner.highlights) ? banner.highlights : [],
             ...(banner.createdAt && { createdAt: banner.createdAt }),
             ...(banner.updatedAt && { updatedAt: banner.updatedAt })
         };
@@ -126,7 +127,7 @@ export default class BannerRepository extends BaseRepository {
                 subtitulo: "",
                 imagem: ""
             },
-            $setOnInsert: { createdAt: new Date(), categories: [] }
+            $setOnInsert: { createdAt: new Date(), categories: [], highlights: [] }
         };
 
         const result = await this.collection.findOneAndUpdate(filter, update, { upsert: true, returnDocument: 'after' });
@@ -165,6 +166,41 @@ export default class BannerRepository extends BaseRepository {
         };
         return await this.collection.updateOne(filter, {
             $pull: { categories: { id: categoryId } },
+            $set: { updatedAt: new Date() }
+        });
+    }
+
+    async addHighlight(highlightItem) {
+        const filter = {
+            $or: [
+                { tipo: "principal" },
+                { tipo: "hero" },
+                { tipo: "hero_principal" },
+                { local: "hero" }
+            ]
+        };
+        return await this.collection.updateOne(
+            filter,
+            {
+                $push: { highlights: highlightItem },
+                $set: { updatedAt: new Date() },
+                $setOnInsert: { tipo: "principal", local: "hero", createdAt: new Date() }
+            },
+            { upsert: true }
+        );
+    }
+
+    async removeHighlight(highlightId) {
+        const filter = {
+            $or: [
+                { tipo: "principal" },
+                { tipo: "hero" },
+                { tipo: "hero_principal" },
+                { local: "hero" }
+            ]
+        };
+        return await this.collection.updateOne(filter, {
+            $pull: { highlights: { id: highlightId } },
             $set: { updatedAt: new Date() }
         });
     }

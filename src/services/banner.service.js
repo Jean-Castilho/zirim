@@ -93,4 +93,38 @@ export default class BannerService {
     await this.repository.removeCategory(categoryId);
     void this.#discardImage(category?.imageUrl, "categoria excluída");
   }
+
+  async addHighlight(file, body = {}) {
+    if (!file) throw new ValidationError("A imagem do destaque é obrigatória.");
+
+    const banner = await this.repository.getBannerPrincipal();
+    if ((banner?.highlights?.length || 0) >= 4) {
+      throw new ValidationError("A seção de destaques aceita no máximo 4 imagens.");
+    }
+
+    let uploadedFilename = null;
+    try {
+      uploadedFilename = await this.repository.uploadImageToGridFS(file);
+
+      const highlight = {
+        id: Date.now().toString(),
+        title: cleanString(body.title),
+        link: cleanString(body.link, DEFAULT_LINK),
+        imageUrl: uploadedFilename,
+      };
+      await this.repository.addHighlight(highlight);
+      return highlight;
+    } catch (error) {
+      await this.#discardImage(uploadedFilename, "limpeza após erro");
+      throw error;
+    }
+  }
+
+  async removeHighlight(highlightId) {
+    const banner = await this.repository.getBannerPrincipal();
+    const highlight = banner?.highlights?.find((item) => item.id === highlightId);
+
+    await this.repository.removeHighlight(highlightId);
+    void this.#discardImage(highlight?.imageUrl, "destaque excluído");
+  }
 }

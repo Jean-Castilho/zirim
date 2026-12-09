@@ -1,6 +1,5 @@
 .home-container {
   margin: 0 auto;
-  padding: 0 10px 0px 10px;
 }
 
 /* Hero Banner */
@@ -155,6 +154,7 @@
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
   gap: 10px;
+  margin: 40px;
 }
 
 @media (max-width: 480px) {
@@ -335,4 +335,31 @@
   .featured-products h2 {
     margin-bottom: 0.8rem;
   }
+}
+
+/* Destaques em linha */
+.destaque {
+  width: 100%;
+  margin: 0.5rem 0;
+}
+
+.kitsCard-item {
+  display: block;
+  min-width: 0;
+  text-decoration: none;
+}
+
+.kitsCard-content {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+  width: 100%;
+}
+
+.kitsCard-content img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
 }

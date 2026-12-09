@@ -51,5 +51,13 @@ router.post(
     banners.handle("addCategory")
 );
 router.post("/deleteCategoryHome/:id", requireAuth, requireAdmin, validateCsrfToken, banners.handle("removeCategory"));
+router.post(
+    "/updateHighlightHome",
+    requireAuth, requireAdmin,
+    handleUploadErrors(upload.single("highlightImage")),
+    validateCsrfToken,
+    banners.handle("addHighlight")
+);
+router.post("/deleteHighlightHome/:id", requireAuth, requireAdmin, validateCsrfToken, banners.handle("removeHighlight"));
 
 export default router;

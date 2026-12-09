@@ -34,4 +34,19 @@ export default class BannerController extends BaseController {
         await this.banners.removeCategory(req.params.id);
         return res.redirect("/edit/home");
     }
+
+    async addHighlight(req, res) {
+        const highlight = await this.banners.addHighlight(req.file, req.body);
+        return this.respond(req, res, {
+            message: "Destaque adicionado com sucesso!",
+            data: { highlight },
+            redirectTo: "/edit/home?success=true",
+            htmx: { notify: true, refresh: true },
+        });
+    }
+
+    async removeHighlight(req, res) {
+        await this.banners.removeHighlight(req.params.id);
+        return res.redirect("/edit/home");
+    }
 }

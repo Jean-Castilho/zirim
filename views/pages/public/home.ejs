@@ -78,9 +78,7 @@
           </div>
         </section>
 
-
         <section class="featured-products">
-          <h2>Destaque</h2>
 
           <% if (products && products.length> 0) { %>
             <div class="featured-products-wrapper">
@@ -110,6 +108,31 @@
               <p class="no-products-msg">Novidades chegando em breve!</p>
               <% } %>
         </section>
+
+        
+        <% const highlights = banner?.highlights?.slice(0, 4) || []; %>
+        <% if (highlights.length > 0) { %>
+          <section class="destaque">
+            <div class="kitsCard-content">
+              <% highlights.forEach((highlight, index) => {
+                const highlightImg = highlight.imageUrl?.startsWith('http')
+                  ? highlight.imageUrl
+                  : ('/image/' + highlight.imageUrl);
+              %>
+                <a href="<%= highlight.link || '/products' %>" class="kitsCard-item">
+                  <img
+                    src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3C/svg%3E"
+                    data-src="<%= highlightImg %>"
+                    alt="<%= highlight.title || ('Destaque ' + (index + 1)) %>"
+                    width="400"
+                    height="300"
+                    class="preload-img skeleton-loader"
+                  >
+                </a>
+              <% }) %>
+            </div>
+          </section>
+        <% } %>
   </div>
 
   <script src="/js/core/lazy-images.js"></script>
