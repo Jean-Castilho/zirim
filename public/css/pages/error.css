@@ -111,7 +111,7 @@
 .breadcrumb {
     font-size: 0.9em;
     color: var(--cor-texto-escuro);
-    margin-top: 20px;
+    margin-top: 16px;
     font-family: var(--fonte-principal);
 }
 

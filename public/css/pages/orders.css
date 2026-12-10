@@ -106,7 +106,7 @@
     color: var(--cor-texto-medio);
 }
 
-.orders-empty > .material-icons {
+.orders-empty>.material-icons {
     font-size: 48px;
     color: var(--cor-texto-suave);
 }
@@ -220,7 +220,7 @@
     border-top: 1px solid var(--cor-borda);
 }
 
-.order-summary > div {
+.order-summary>div {
     display: flex;
     justify-content: space-between;
     gap: 12px;
@@ -284,7 +284,7 @@
     flex-wrap: wrap;
 }
 
-.order-status-box > .material-icons {
+.order-status-box>.material-icons {
     font-size: 28px;
 }
 
@@ -369,6 +369,10 @@
 @media (max-width: 480px) {
     .order-item {
         grid-template-columns: 56px 1fr;
+    }
+
+    .orders-page {
+        padding: 1rem 16px 3rem;
     }
 
     .order-item img {
