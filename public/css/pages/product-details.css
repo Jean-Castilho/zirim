@@ -536,7 +536,7 @@
     .selectors {
         align-items: center;
         gap: var(--espacamento-md);
-        margin: 20px 0px 0px var(--espacamento-md);
+        margin:  var(--espacamento-sm) 0px 0px var(--espacamento-sm);
     }
 
     .main-image-container {
@@ -556,8 +556,8 @@
     }
 
     .thumbnail {
-        width: 65px;
-        height: 65px;
+        width: 60px;
+        height: 60px;
     }
 
     .product-gallery {
