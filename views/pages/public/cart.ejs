@@ -16,107 +16,106 @@
         </div>
 
         <aside class="cart-sidebar" aria-label="Resumo da compra">
-        <div class="cart-maps-container" id="cart-maps-container">
-            
-            <div class="cart-cep-header">
-                <div class="cart-cep-title">
-                    <span class="material-icons">local_shipping</span>
-                    <span>Calcular Frete</span>
-                </div>
-                <a href="https://buscacepinter.correios.com.br/app/endereco/index.php" target="_blank" rel="noopener noreferrer" class="cep-help-link">Não sei meu CEP</a>
-            </div>
 
-            <div class="cart-cep-form">
-                <div class="cep-input-group">
-                    <input 
-                        type="text" 
-                        id="cart-cep-input" 
-                        class="cart-cep-input" 
-                        placeholder="00000-000" 
-                        maxlength="9" 
-                        inputmode="numeric" 
-                        autocomplete="postal-code"
-                    >
-                    <button type="button" id="cart-cep-btn" class="btn-cep-calc">
-                        <span class="material-icons">search</span>
-                        <span>Calcular</span>
-                    </button>
-                </div>
-                <div id="cart-cep-loading" class="cart-cep-loading u-display-none">
-                    <span class="material-icons rotating">sync</span>
-                    <span>Buscando CEP e calculando rotas...</span>
-                </div>
-                <div id="cart-cep-error" class="cart-cep-error u-display-none"></div>
-            </div>
-            
-            <div id="cart-cep-result" class="cart-cep-result u-display-none">
-                <div class="cep-address-info">
-                    <span class="material-icons">place</span>
-                    <div class="cep-address-text">
-                        <strong id="cep-res-street"></strong>
-                        <span id="cep-res-neighborhood"></span>
+            <div class="cart-summary-container">
+                <div class="cart-summary">
+                    <div class="summary-item">
+                        <span>Subtotal</span>
+                        <span>R$ <span id="cart-subtotal">0,00</span></span>
                     </div>
+                    <div class="summary-total">
+                        <span>Total</span>
+                        <span>R$ <span id="cart-total">0,00</span></span>
+                    </div>
+
+                    <button id="checkout-btn" class="btn btn-checkout">Finalizar Compra</button>
+
+                    <a href="/products" class="btn-continue-shopping">Continuar Comprando</a>
                 </div>
             </div>
 
+            <div class="cart-maps-container" id="cart-maps-container">
 
-            <% if (!user) { %>
-                <div class="guest-checkout-fields" id="guest-checkout-fields">
-                    <div class="guest-checkout-title">
-                        <span class="material-icons">person_add</span>
-                        <span>Dados do cliente</span>
+                <div class="cart-cep-header">
+                    <div class="cart-cep-title">
+                        <span class="material-icons">local_shipping</span>
+                        <span>Calcular Frete</span>
                     </div>
-                    <label>
-                        <span>Nome completo</span>
-                        <input id="guest-name" type="text" autocomplete="name" placeholder="Seu nome" required>
-                    </label>
-                    <label>
-                        <span>E-mail</span>
-                        <input id="guest-email" type="email" autocomplete="email" placeholder="seu@email.com" required>
-                    </label>
-                    <label>
-                        <span>Telefone</span>
-                        <input id="guest-phone" type="tel" autocomplete="tel" placeholder="(00) 00000-0000">
-                    </label>
+                    <a href="https://buscacepinter.correios.com.br/app/endereco/index.php" target="_blank"
+                        rel="noopener noreferrer" class="cep-help-link">Não sei meu CEP</a>
                 </div>
-            <% } %>
 
-            <div class="cart-maps"> 
-                
-                <div class="cart-map-title">
-                    <div class="u-display-flex-align-items-center-gap-4px">
-                        <span class="material-icons u-font-size-1-1rem-color-var-cor-secundaria">pin_drop</span>
-                        <span>Mini-Mapa</span>
+                <div class="cart-cep-form">
+                    <div class="cep-input-group">
+                        <input type="text" id="cart-cep-input" class="cart-cep-input" placeholder="00000-000"
+                            maxlength="9" inputmode="numeric" autocomplete="postal-code">
+                        <button type="button" id="cart-cep-btn" class="btn-cep-calc">
+                            <span class="material-icons">search</span>
+                            <span>Calcular</span>
+                        </button>
                     </div>
-                    <span id="map-status-badge" class="map-status-badge">Aguardando CEP</span>
+                    <div id="cart-cep-loading" class="cart-cep-loading u-display-none">
+                        <span class="material-icons rotating">sync</span>
+                        <span>Buscando CEP e calculando rotas...</span>
+                    </div>
+                    <div id="cart-cep-error" class="cart-cep-error u-display-none"></div>
                 </div>
-                <p id="cart-map-point" class="cart-map-point">Clique no mapa para marcar o ponto exato de entrega.</p>
-            
-                <div id="cart-mini-map" class="cart-mini-map" data-map-api-key="<%= mapApiKey %>">
-                    <div id="cart-map-placeholder" class="map-placeholder">
-                        <span class="material-icons">explore</span>
-                        <p>Digite o seu CEP para ver o mapa</p>
+
+                <div id="cart-cep-result" class="cart-cep-result u-display-none">
+                    <div class="cep-address-info">
+                        <span class="material-icons">place</span>
+                        <div class="cep-address-text">
+                            <strong id="cep-res-street"></strong>
+                            <span id="cep-res-neighborhood"></span>
+                        </div>
                     </div>
                 </div>
-               </div>
-        </div>
 
-        <div class="cart-summary-container">
-            <div class="cart-summary">
-                <div class="summary-item">
-                    <span>Subtotal</span>
-                    <span>R$ <span id="cart-subtotal">0,00</span></span>
-                </div>
-                <div class="summary-total">
-                    <span>Total</span>
-                    <span>R$ <span id="cart-total">0,00</span></span>
-                </div>
 
-                <button id="checkout-btn" class="btn btn-checkout">Finalizar Compra</button>
+                <% if (!user) { %>
+                    <div class="guest-checkout-fields" id="guest-checkout-fields">
+                        <div class="guest-checkout-title">
+                            <span class="material-icons">person_add</span>
+                            <span>Dados do cliente</span>
+                        </div>
+                        <label>
+                            <span>Nome completo</span>
+                            <input id="guest-name" type="text" autocomplete="name" placeholder="Seu nome" required>
+                        </label>
+                        <label>
+                            <span>E-mail</span>
+                            <input id="guest-email" type="email" autocomplete="email" placeholder="seu@email.com"
+                                required>
+                        </label>
+                        <label>
+                            <span>Telefone</span>
+                            <input id="guest-phone" type="tel" autocomplete="tel" placeholder="(00) 00000-0000">
+                        </label>
+                    </div>
+                    <% } %>
 
-                <a href="/products" class="btn-continue-shopping">Continuar Comprando</a>
+                        <div class="cart-maps">
+
+                            <div class="cart-map-title">
+                                <div class="u-display-flex-align-items-center-gap-4px">
+                                    <span
+                                        class="material-icons u-font-size-1-1rem-color-var-cor-secundaria">pin_drop</span>
+                                    <span>Mini-Mapa</span>
+                                </div>
+                                <span id="map-status-badge" class="map-status-badge">Aguardando CEP</span>
+                            </div>
+                            <p id="cart-map-point" class="cart-map-point">Clique no mapa para marcar o ponto exato de
+                                entrega.</p>
+
+                            <div id="cart-mini-map" class="cart-mini-map" data-map-api-key="<%= mapApiKey %>">
+                                <div id="cart-map-placeholder" class="map-placeholder">
+                                    <span class="material-icons">explore</span>
+                                    <p>Digite o seu CEP para ver o mapa</p>
+                                </div>
+                            </div>
+                        </div>
             </div>
-        </div>
+
         </aside>
     </div>
 </section>
