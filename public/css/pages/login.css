@@ -31,7 +31,7 @@
 }
 
 .login-form .form-group {
-  margin-bottom: 1.5rem;
+  margin: 1.2rem;
   text-align: left;
   position: relative;
 }
@@ -118,7 +118,7 @@
 .btn-primary {
   background-color: var(--cor-secundaria);
   color: var(--cor-texto-claro);
-  padding: 1rem var(--espacamento-xs);
+  padding: 1rem;
   border: none;
   border-radius: 8px;
   cursor: pointer;
@@ -127,6 +127,7 @@
   transition: all 0.3s ease;
   width: 100%;
   margin-top: 0.5rem;
+  margin-bottom: 0.5rem;
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
   display: flex;
   justify-content: center;
@@ -167,7 +168,7 @@
   .login-form input[type="text"],
   .login-form input[type="password"] {
 
-    padding: 0.7rem 8rem 0.7rem 2.2rem;
+    padding: 0.6rem 0.8rem 0.6rem 2.2rem;
   }
 
   .login-container {
