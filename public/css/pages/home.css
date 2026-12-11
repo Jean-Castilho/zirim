@@ -28,7 +28,7 @@
 }
 
 .hero.preload-bg {
-  min-height: 320px;
+  min-height: 300px;
 }
 
 .hero-with-overlay::before {
@@ -312,25 +312,7 @@
   }
 }
 
-@media (max-width: 500px) {
 
-  .hero.preload-bg {
-    min-height: 200px;
-  }
-
-  .hero .btn {
-    padding: 8px 12px;
-    font-size: 0.8rem;
-  }
-
-  .hero.preload-bg {
-    margin-bottom: 0.5rem;
-  }
-
-  .featured-products h2 {
-    margin-bottom: 0.8rem;
-  }
-}
 
 /* Destaques em linha */
 .destaque {
@@ -357,4 +339,36 @@
   height: auto;
   aspect-ratio: 4 / 3;
   object-fit: cover;
+}
+
+@media (max-width: 500px) {
+
+  .hero.preload-bg {
+    min-height: 200px;
+  }
+
+  .hero .btn {
+    padding: 8px 12px;
+    font-size: 0.8rem;
+  }
+
+  .hero.preload-bg {
+    margin-bottom: 0.5rem;
+  }
+
+  .hero {
+    
+    border-radius: 0px;
+    margin: 0px 0px 0px 0px;
+  }
+
+
+
+  .kitsCard-content {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .featured-products h2 {
+    margin-bottom: 0.8rem;
+  }
 }
