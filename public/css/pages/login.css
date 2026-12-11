@@ -3,7 +3,7 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  min-height: 85vh;
+  min-height: 60vh;
   background-color: var(--cor-fundo-site);
 }
 
@@ -166,6 +166,6 @@
 
   .login-container {
     padding: 1rem 1rem;
-    margin: 0px 2rem;
+    margin: 1rem;
   }
 }
