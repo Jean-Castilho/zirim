@@ -841,7 +841,6 @@ a.item-product-body:focus-visible {
 
   .cart-table .item-qty {
     grid-area: qty;
-    padding: 6px;
     display: flex;
     align-items: center;
   }
