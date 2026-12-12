@@ -171,7 +171,7 @@
                 const storedCart = window.CartStorage.read();
                 const cart = (Array.isArray(storedCart) ? storedCart : [])
                     .filter(item => item && typeof item === 'object' && !Array.isArray(item))
-                    .map(item => {
+                    .map(({ selected, ...item }) => {
                         const productId = item.productId ?? item._id ?? item.id;
                         const quantity = Math.trunc(parseCartNumber(item.quantidade ?? item.quantity, 1));
 
@@ -181,13 +181,14 @@
                             productId,
                             nome: String(item.nome ?? item.name ?? 'Produto'),
                             preco: parseCartNumber(item.preco ?? item.price ?? item.valor, 0),
-                            quantidade: quantity >= 0 ? quantity : 1,
+                            quantidade: quantity,
                             imagem: item.imagem ?? item.image ?? '/img/placeholder-product.svg',
                             cor: item.cor ?? item.color ?? '',
-                            tamanho: item.tamanho ?? item.size ?? '',
-                            selected: item.selected !== false
+                            tamanho: item.tamanho ?? item.size ?? ''
                         };
-                    });
+                    })
+                    // Item com quantidade 0 não fica na lista.
+                    .filter(item => item.quantidade > 0);
 
                 window.CartStorage.write(cart);
                 return cart;
@@ -295,13 +296,6 @@
 
                 this.elements.checkoutBtn.addEventListener('click', () => {
                     this.handleCheckout();
-                });
-
-                this.elements.itemsContainer.addEventListener('change', (e) => {
-                    const checkbox = e.target.closest('.item-checkbox');
-                    if (checkbox) {
-                        this.toggleSelection(checkbox.dataset.index, checkbox.checked);
-                    }
                 });
 
                 // Eventos de CEP e Frete
@@ -668,16 +662,6 @@
                 }
             },
 
-            toggleSelection(index, isChecked) {
-                const cart = window.CartStorage.read();
-                if (cart[index]) {
-                    cart[index].selected = isChecked;
-                    window.CartStorage.write(cart);
-                    this.render();
-                    window.dispatchEvent(new Event('cartUpdated'));
-                }
-            },
-
             render() {
                 const cart = loadCartItems();
 
@@ -698,23 +682,13 @@
 
                 let html = '';
                 let total = 0;
-                let hasSelected = false;
-
 
                 cart.forEach((item, index) => {
-                    if (item.selected === undefined) item.selected = true;
-
                     const itemTotal = item.preco * item.quantidade;
-                    if (item.selected && item.quantidade > 0) {
-                        total += itemTotal;
-                        hasSelected = true;
-                    }
+                    total += itemTotal;
 
                     html += `
                         <tr class="cart-item">
-                            <td class="item-selection" data-label="Selecionar">
-                                <input type="checkbox" class="item-checkbox" data-index="${index}" ${item.selected ? 'checked' : ''} aria-label="Selecionar ${escapeHtml(item.nome)}">
-                            </td>
                             <td class="item-product" data-label="Produto">
                                 <a href="/product/${escapeHtml(encodeURIComponent(item.productId))}" class="item-product-body">
                                     <div class="item-image">
@@ -748,7 +722,6 @@
                         <table class="cart-table">
                             <thead>
                                 <tr>
-                                    <th scope="col">Selecionar</th>
                                     <th scope="col">Produto</th>
                                     <th scope="col">Preço</th>
                                     <th scope="col">Quantidade</th>
@@ -761,7 +734,7 @@
                     </div>
                 `;
                 this.updateTotals(total);
-                this.elements.checkoutBtn.disabled = !hasSelected;
+                this.elements.checkoutBtn.disabled = cart.length === 0;
             },
 
             updateTotals(total) {
@@ -780,20 +753,22 @@
 
             updateQuantity(index, change) {
                 const cart = window.CartStorage.read();
+                if (!cart[index]) return;
+
                 const newQty = cart[index].quantidade + change;
                 const maxQty = cart[index].estoqueMax ?? Infinity;
 
-                if (newQty >= 1 && newQty <= maxQty) {
+                if (newQty <= 0) {
+                    cart.splice(index, 1);
+                } else if (newQty <= maxQty) {
                     cart[index].quantidade = newQty;
-                    window.CartStorage.write(cart);
-                    this.render();
-                    window.dispatchEvent(new Event('cartUpdated'));
-                } else if (newQty === 0) {
-                    cart[index].quantidade = 0;
-                    window.CartStorage.write(cart);
-                    this.render();
-                    window.dispatchEvent(new Event('cartUpdated'));
+                } else {
+                    return;
                 }
+
+                window.CartStorage.write(cart);
+                this.render();
+                window.dispatchEvent(new Event('cartUpdated'));
             },
 
             /** Guarda no navegador uma cópia do pedido, só para clientes não cadastrados. */
@@ -830,7 +805,7 @@
 
             async handleCheckout() {
                 const cart = window.CartStorage.read();
-                const selectedItems = cart.filter(item => item.selected !== false && Number(item.quantidade) > 0);
+                const selectedItems = cart.filter(item => Number(item.quantidade) > 0);
                 if (selectedItems.length === 0) return;
 
                 // Valida se o CEP foi informado antes de prosseguir
@@ -934,12 +909,7 @@
                     if (response.ok && (data.redirectUrl || data.orderId)) {
                         const targetUrl = data.redirectUrl || `/checkout/${data.orderId}`;
                         this.saveGuestOrder(data.orderId || targetUrl.split('/checkout/')[1], selectedItems, savedCepData, customer);
-                        const remainingCart = cart.filter(item => item.selected === false);
-                        if (remainingCart.length > 0) {
-                            window.CartStorage.write(remainingCart);
-                        } else {
-                            window.CartStorage.write([]);
-                        }
+                        window.CartStorage.write([]);
                         showNotification('Compra criada com sucesso. Abrindo o checkout.', 'success');
                         window.location.assign(targetUrl);
                         return;
@@ -947,12 +917,7 @@
 
                     if (response.redirected && response.url.includes('/checkout/')) {
                         this.saveGuestOrder(response.url.split('/checkout/')[1]?.split(/[?#]/)[0], selectedItems, savedCepData, customer);
-                        const remainingCart = cart.filter(item => item.selected === false);
-                        if (remainingCart.length > 0) {
-                            window.CartStorage.write(remainingCart);
-                        } else {
-                            window.CartStorage.write([]);
-                        }
+                        window.CartStorage.write([]);
                         showNotification('Compra criada com sucesso. Abrindo o checkout.', 'success');
                         window.location.assign(response.url);
                         return;

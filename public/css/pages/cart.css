@@ -147,11 +147,6 @@
   background: #fffafb;
 }
 
-.cart-table .item-selection {
-  width: 1%;
-  text-align: center;
-}
-
 .cart-table .item-product {
   min-width: 200px;
 }
@@ -214,20 +209,6 @@ a.item-product-body:focus-visible {
   clip: rect(0, 0, 0, 0);
   border: 0;
   white-space: nowrap;
-}
-
-.item-selection {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.item-checkbox {
-  width: 19px;
-  height: 19px;
-  margin: 0;
-  accent-color: var(--cor-secundaria);
-  cursor: pointer;
 }
 
 .item-image {
@@ -830,12 +811,13 @@ a.item-product-body:focus-visible {
   }
 
   .cart-table tbody tr {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "product actions"
+      "qty total";
     align-items: center;
-    flex-direction: row-reverse;
-    gap: 10px;
+    gap: 10px 12px;
     padding: 12px;
     border: 1px solid var(--cor-borda);
     border-radius: var(--raio-grande);
@@ -850,45 +832,36 @@ a.item-product-body:focus-visible {
     border: 0;
   }
 
-  .cart-table .item-selection {
-    order: 0;
-    flex: 0 0 28px;
-    width: auto;
-  }
-
+  /* Grid do cartão: produto e lixeira na linha de cima (lixeira ao lado da imagem),
+     quantidade e total na linha de baixo (total abaixo da lixeira). */
   .cart-table .item-product {
-    order: 1;
-    flex: 1 1 calc(100% - 40px);
+    grid-area: product;
     min-width: 0;
   }
 
-  .cart-table .item-price {
-    order: 2;
-    flex: 0 0 auto;
-  }
-
-  .cart-table .item-total {
-    order: 3;
-    flex: 0 0 auto;
-    text-align: right;
-  }
-
   .cart-table .item-qty {
-    order: 4;
+    grid-area: qty;
     padding: 6px;
-    flex: 1 1 60%;
     display: flex;
     align-items: center;
   }
 
   .cart-table .item-actions {
-    order: 5;
-    flex: 0 0 auto;
+    grid-area: actions;
+    margin: 0.6rem;
+    align-self: start;
+    justify-self: end;
     width: auto;
+    padding: 0;
+  }
+
+  .cart-table .item-total {
+    grid-area: total;
+    justify-self: end;
+    align-self: end;
     text-align: right;
   }
 
-  .cart-table .item-price::before,
   .cart-table .item-total::before {
     content: attr(data-label);
     display: block;
