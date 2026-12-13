@@ -18,7 +18,8 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  min-height: calc(100vh - var(--altura-header, 70px));;
+  margin-top: 1rem;
+  min-height: 78vh;
   background-color: var(--cor-fundo-site);
   padding: var(--espacamento-md);
 }
@@ -153,6 +154,7 @@
   .register-page {
     font-size: 0.8rem;
     padding: 1rem 1rem;
+    margin: 0px 1.8rem;
   }
 
   .login-prompt {
@@ -166,6 +168,7 @@
   .register-page {
     font-size: 0.6rem;
     padding: 1rem 1rem;
+    margin: 0px 1.4rem;
   }
 
 }
