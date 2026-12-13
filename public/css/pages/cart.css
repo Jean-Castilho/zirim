@@ -847,7 +847,6 @@ a.item-product-body:focus-visible {
 
   .cart-table .item-actions {
     grid-area: actions;
-    margin: 0.6rem;
     align-self: start;
     justify-self: end;
     width: auto;

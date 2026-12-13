@@ -181,14 +181,12 @@
                             productId,
                             nome: String(item.nome ?? item.name ?? 'Produto'),
                             preco: parseCartNumber(item.preco ?? item.price ?? item.valor, 0),
-                            quantidade: quantity,
+                            quantidade: quantity >= 0 ? quantity : 1,
                             imagem: item.imagem ?? item.image ?? '/img/placeholder-product.svg',
                             cor: item.cor ?? item.color ?? '',
                             tamanho: item.tamanho ?? item.size ?? ''
                         };
-                    })
-                    // Item com quantidade 0 não fica na lista.
-                    .filter(item => item.quantidade > 0);
+                    });
 
                 window.CartStorage.write(cart);
                 return cart;
@@ -734,7 +732,7 @@
                     </div>
                 `;
                 this.updateTotals(total);
-                this.elements.checkoutBtn.disabled = cart.length === 0;
+                this.elements.checkoutBtn.disabled = !cart.some(item => item.quantidade > 0);
             },
 
             updateTotals(total) {
@@ -758,9 +756,7 @@
                 const newQty = cart[index].quantidade + change;
                 const maxQty = cart[index].estoqueMax ?? Infinity;
 
-                if (newQty <= 0) {
-                    cart.splice(index, 1);
-                } else if (newQty <= maxQty) {
+                if (newQty >= 0 && newQty <= maxQty) {
                     cart[index].quantidade = newQty;
                 } else {
                     return;
@@ -909,7 +905,7 @@
                     if (response.ok && (data.redirectUrl || data.orderId)) {
                         const targetUrl = data.redirectUrl || `/checkout/${data.orderId}`;
                         this.saveGuestOrder(data.orderId || targetUrl.split('/checkout/')[1], selectedItems, savedCepData, customer);
-                        window.CartStorage.write([]);
+                        window.CartStorage.write(cart.filter(item => Number(item.quantidade) <= 0));
                         showNotification('Compra criada com sucesso. Abrindo o checkout.', 'success');
                         window.location.assign(targetUrl);
                         return;
@@ -917,7 +913,7 @@
 
                     if (response.redirected && response.url.includes('/checkout/')) {
                         this.saveGuestOrder(response.url.split('/checkout/')[1]?.split(/[?#]/)[0], selectedItems, savedCepData, customer);
-                        window.CartStorage.write([]);
+                        window.CartStorage.write(cart.filter(item => Number(item.quantidade) <= 0));
                         showNotification('Compra criada com sucesso. Abrindo o checkout.', 'success');
                         window.location.assign(response.url);
                         return;
