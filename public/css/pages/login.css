@@ -3,7 +3,7 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  min-height: calc(100vh - var(--altura-header, 70px));
+  min-height: calc(100vh - var(--altura-header, -70px));
   background-color: var(--cor-fundo-site);
 }
 
