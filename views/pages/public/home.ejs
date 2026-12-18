@@ -69,8 +69,7 @@
                   class="preload-img skeleton-loader"
                 >
                 <div class="category-card-content">
-                  <h3><%= category.title %></h3>
-                  <span class="category-link">Explorar</span>
+                  <span class="category-link"><%= category.title %></span>
                 </div>
               </a>
             <% }) %>
@@ -83,7 +82,12 @@
           <% if (products && products.length> 0) { %>
             <div class="featured-products-wrapper">
               <% products.forEach(product=> { %>
-                <div class="product-card">
+                <% const activePrices = (product.variacoes || [])
+                  .filter(variation => variation.ativo !== false && Number.isFinite(Number(variation.preco)))
+                  .map(variation => Number(variation.preco));
+                  const startingPrice = activePrices.length ? Math.min(...activePrices) : null;
+                %>
+                <article class="product-card">
                   <% let imgSrc='https://via.placeholder.com/400x400' ; if (Array.isArray(product.variacoes?.[0]?.imagens)
                     && product.variacoes[0].imagens.length > 0) {
 
@@ -92,16 +96,30 @@
                     }
 
                     %>
-                    <img 
-                      src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 400'%3E%3C/svg%3E" 
-                      data-src="<%= imgSrc %>" 
-                      alt="<%= product.nome %>"
-                      width="400"
-                      height="400"
-                      class="preload-img skeleton-loader"
-                    >
-                    <a href="/product/<%= product._id %>" class="view-details-btn">Detalhes</a>
-                </div>
+                    <a href="/product/<%= product._id %>" class="product-card-image" aria-label="Ver <%= product.nome %>">
+                      <img
+                        src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 400'%3E%3C/svg%3E"
+                        data-src="<%= imgSrc %>"
+                        alt="<%= product.nome %>"
+                        width="400"
+                        height="400"
+                        class="preload-img skeleton-loader"
+                      >
+                    </a>
+                    <div class="product-card-body">
+                      <h3 class="product-card-title"><%= product.nome %></h3>
+                      <% if (startingPrice !== null) { %>
+                        <div class="product-card-meta">
+                          <p class="product-card-price">
+                            <strong><%= startingPrice.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) %></strong>
+                          </p>
+                          <a href="/product/<%= product._id %>" class="product-card-link" aria-label="Detalhes de <%= product.nome %>">Detalhes -&gt;</a>
+                        </div>
+                      <% } else { %>
+                        <a href="/product/<%= product._id %>" class="product-card-link" aria-label="Detalhes de <%= product.nome %>">Detalhes -&gt;</a>
+                      <% } %>
+                    </div>
+                </article>
                 <% }) %>
             </div>
             <% } else { %>

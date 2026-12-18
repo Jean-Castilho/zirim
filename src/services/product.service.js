@@ -14,7 +14,12 @@ export default class ProductService {
     /** Vitrine: só produtos com variação ativa, e só as variações ativas. */
     async listProductsForHome() {
         const products = await this.repository.findAll(ACTIVE_VARIATION_QUERY, {
-            projection: { nome: 1, 'variacoes.imagens': { $slice: 1 }, 'variacoes.ativo': 1 },
+            projection: {
+                nome: 1,
+                'variacoes.imagens': { $slice: 1 },
+                'variacoes.preco': 1,
+                'variacoes.ativo': 1,
+            },
             limit: 6
         });
         return toStorefrontProducts(products);
