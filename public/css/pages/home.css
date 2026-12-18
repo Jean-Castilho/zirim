@@ -141,13 +141,14 @@
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
   gap: 10px;
-  margin: 40px 0;
+  margin: 25;
 }
 
 @media (max-width: 480px) {
   .featured-products-wrapper {
     grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
-    margin: 20px 0;
+    margin: 20px 5px 0px 5px;
+    
   }
 }
 
@@ -327,6 +328,10 @@
 
 @media (max-width: 500px) {
 
+  .featured-products{
+    margin: 16px
+  }
+
   .hero.preload-bg {
     min-height: 200px;
   }
@@ -455,7 +460,9 @@
 @media (max-width: 560px) {
   .categories-wrapper {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
+    width: 100%;
+    margin: 0px 6px;
+    gap: 6px;
   }
 
   .category-card .category-card-content {
