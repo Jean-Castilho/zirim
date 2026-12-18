@@ -1,0 +1,90 @@
+<link rel="stylesheet" href="/css/pages/colecao.css">
+
+<div class="colecao-container">
+  <header class="colecao-header">
+    <div>
+      <h1><%= titulo %></h1>
+      <p><%= message %></p>
+    </div>
+    <% if (isAdmin) { %>
+      <div class="colecao-admin-actions">
+        <a href="/inventory/kits" class="colecao-btn-add colecao-btn-secondary">
+          <i class="material-icons" translate="no">list</i> Gerenciar kits
+        </a>
+        <a href="/inventory/kits/add" class="colecao-btn-add">
+          <i class="material-icons" translate="no">add</i> Novo kit
+        </a>
+      </div>
+    <% } %>
+  </header>
+
+  <% if (kits.length > 0) { %>
+    <div class="colecao-grid">
+      <% kits.forEach(kit => { %>
+        <article class="kit-card<%= kit.disponivel ? '' : ' is-hidden' %>">
+          <div class="kit-cover">
+            <img
+              src="<%= kit.imagem ? '/image/' + encodeURIComponent(kit.imagem) : '/img/placeholder-product.svg' %>"
+              alt="<%= kit.nome %>"
+              width="600"
+              height="450"
+              loading="lazy"
+            >
+            <% if (isAdmin && !kit.disponivel) { %>
+              <span class="kit-badge">Oculto na loja</span>
+            <% } %>
+          </div>
+
+          <div class="kit-body">
+            <h2><%= kit.nome %></h2>
+            <% if (kit.descricao) { %>
+              <p class="kit-description"><%= kit.descricao %></p>
+            <% } %>
+
+            <ul class="kit-pieces">
+              <% kit.pecas.forEach(peca => { %>
+                <li class="kit-piece<%= peca.disponivel ? '' : ' is-unavailable' %>">
+                  <img
+                    class="kit-piece-image"
+                    src="<%= peca.imagem ? '/image/' + encodeURIComponent(peca.imagem) : '/img/placeholder-product.svg' %>"
+                    alt=""
+                    width="56"
+                    height="56"
+                    loading="lazy"
+                  >
+                  <div class="kit-piece-info">
+                    <span class="kit-piece-name"><%= peca.nome %></span>
+                    <% if (peca.variacao) { %>
+                      <span class="kit-piece-variation"><%= peca.variacao %></span>
+                    <% } %>
+                    <% if (peca.preco !== null) { %>
+                      <span class="kit-piece-price"><%= Number(peca.preco).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) %></span>
+                    <% } %>
+                  </div>
+                  <% if (peca.disponivel) { %>
+                    <a href="/product/<%= peca.productId %>" class="kit-piece-link">Ver peça</a>
+                  <% } else { %>
+                    <span class="kit-piece-unavailable">Indisponível</span>
+                  <% } %>
+                </li>
+              <% }) %>
+            </ul>
+
+            <% if (isAdmin) { %>
+              <div class="kit-footer">
+                <a href="/inventory/kits/edit/<%= kit._id %>" class="kit-edit">
+                  <i class="material-icons" translate="no">edit</i> Editar kit
+                </a>
+              </div>
+            <% } %>
+          </div>
+        </article>
+      <% }) %>
+    </div>
+  <% } else { %>
+    <div class="colecao-empty">
+      <i class="material-icons" translate="no">collections_bookmark</i>
+      <p>Nenhum kit disponível no momento.</p>
+    </div>
+  <% } %>
+</div>

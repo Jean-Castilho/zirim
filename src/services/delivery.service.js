@@ -18,7 +18,6 @@ import {
 } from "../utils/errors.js";
 
 const MAX_PIN_ATTEMPTS = 5;
-const STAFF_ROLES = ["admin", "staff"];
 // Papel de entregador é exclusivo: admin não aceita, libera nem confirma entregas.
 const COURIER_ROLES = ["entregador"];
 
@@ -87,8 +86,8 @@ export default class DeliveryService {
   /** Prepara um pedido pago para entrega e gera/preserva o PIN de 4 dígitos. */
   async prepareOrder(orderId, user) {
     if (!user) throw new UnauthorizedError("Usuário não autenticado.");
-    if (!STAFF_ROLES.includes(user.role)) {
-      throw new ForbiddenError("Apenas administradores ou equipe de logística podem preparar pedidos.");
+    if (user.role !== "admin") {
+      throw new ForbiddenError("Apenas administradores podem preparar pedidos.");
     }
     assertOrderId(orderId);
 
@@ -213,11 +212,18 @@ export default class DeliveryService {
     if (order.statusInterno === "entregue") {
       throw new ValidationError("Este pedido já foi finalizado como entregue.");
     }
+    if (order.statusInterno !== "em_rota") {
+      throw new ValidationError("Só é possível confirmar pedidos que estão em rota.");
+    }
     assertNotPreparer(order, courierId);
 
     // A tentativa é reservada antes de conferir o PIN: requisições paralelas não burlam o limite.
-    const attemptNumber = await this.repository.reserveDeliveryAttempt(order._id, MAX_PIN_ATTEMPTS);
+    const attemptNumber = await this.repository.reserveDeliveryAttempt(order._id, courierId, MAX_PIN_ATTEMPTS);
     if (attemptNumber === null) {
+      const currentOrder = await this.repository.findCourierOrder(order._id, courierId);
+      if (!currentOrder || currentOrder.statusInterno !== "em_rota") {
+        throw new ValidationError("O pedido foi alterado por outra ação. Atualize a página.");
+      }
       throw new ValidationError(`Limite de tentativas excedido (${MAX_PIN_ATTEMPTS}x). Contate a central de suporte.`);
     }
 
@@ -225,7 +231,10 @@ export default class DeliveryService {
       throw new ValidationError(`Código incorreto. Tentativa ${attemptNumber} de ${MAX_PIN_ATTEMPTS}.`);
     }
 
-    await this.repository.markDelivered(order._id);
+    const result = await this.repository.markDelivered(order._id, courierId);
+    if (result.modifiedCount !== 1) {
+      throw new ValidationError("O pedido foi alterado por outra ação. Atualize a página.");
+    }
     return { message: "Entrega confirmada com sucesso!" };
   }
 

@@ -1,0 +1,88 @@
+<link rel="stylesheet" href="/css/pages/add-product.css">
+<link rel="stylesheet" href="/css/pages/kit-form.css">
+
+<div class="admin-container kit-form-container">
+  <header class="admin-header">
+    <h1><%= titulo %></h1>
+    <p><%= message %></p>
+  </header>
+
+  <div class="admin-form-wrapper">
+    <form
+      id="kit-form"
+      action="<%= kit ? '/kits/' + kit._id : '/kits' %>"
+      method="POST"
+      enctype="multipart/form-data"
+      hx-boost="false"
+      data-action="<%= kit ? '/kits/' + kit._id : '/kits' %>"
+      data-method="<%= kit ? 'PUT' : 'POST' %>"
+    >
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+      <h3 class="form-section-title">Informações do Kit</h3>
+
+      <div class="form-group">
+        <label for="kit-nome" class="form-label">Nome do Kit *</label>
+        <input type="text" id="kit-nome" name="nome" required maxlength="120" class="form-control" value="<%= kit ? kit.nome : '' %>">
+      </div>
+
+      <div class="form-group">
+        <label for="kit-descricao" class="form-label">Descrição</label>
+        <textarea id="kit-descricao" name="descricao" rows="3" maxlength="2000" class="form-control"><%= kit ? kit.descricao : '' %></textarea>
+      </div>
+
+      <div class="form-group">
+        <label for="kit-imagem" class="form-label">Imagem de capa</label>
+        <input type="file" id="kit-imagem" name="imagem" accept="image/*" class="form-control">
+        <small class="form-text-muted">Opcional. Sem imagem, a capa usa a foto da primeira peça.</small>
+        <% if (kit && kit.imagemPropria) { %>
+          <img class="kit-current-image" src="/image/<%= encodeURIComponent(kit.imagemPropria) %>" alt="Capa atual do kit">
+        <% } %>
+      </div>
+
+      <label class="kit-form-check">
+        <input type="checkbox" id="kit-ativo" <%= !kit || kit.ativo ? 'checked' : '' %>>
+        Kit ativo (visível na coleção)
+      </label>
+
+      <h3 class="form-section-title">Peças do Kit</h3>
+      <p class="form-hint">Entre 2 e 10 peças. Cada peça é uma variação de um produto.</p>
+
+      <div id="kit-builder" data-products="<%= JSON.stringify(products) %>" data-pieces="<%= JSON.stringify((kit ? kit.pecas : []).map(p => ({ productId: p.productId, variationId: p.variationId, nome: p.nome, variacao: p.variacao }))) %>">
+        <div class="piece-picker">
+          <div class="form-group">
+            <label for="piece-product" class="form-label">Produto</label>
+            <select id="piece-product" class="form-control">
+              <option value="">Escolha o produto</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="piece-variation" class="form-label">Variação</label>
+            <select id="piece-variation" class="form-control" disabled>
+              <option value="">Escolha a variação</option>
+            </select>
+          </div>
+          <button type="button" id="add-piece-btn" class="btn-add-variation">
+            <i class="material-icons" translate="no">add_circle_outline</i>
+            Adicionar peça
+          </button>
+        </div>
+
+        <p id="pieces-empty" class="form-hint" hidden>Nenhuma peça adicionada ainda.</p>
+        <ul id="pieces-list" class="pieces-list"></ul>
+      </div>
+
+      <div id="form-feedback"></div>
+
+      <div class="form-actions">
+        <% if (kit) { %>
+          <button type="button" id="delete-kit-btn" class="btn-delete-kit">Excluir kit</button>
+        <% } %>
+        <a href="/colecao" class="btn-cancel">Cancelar</a>
+        <button type="submit" class="btn-save"><%= kit ? 'Salvar alterações' : 'Criar kit' %></button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="/js/kit-form.js"></script>

@@ -3,6 +3,7 @@ import BaseController from "./base.controller.js";
 import ProductService from "../services/product.service.js";
 import BannerService from "../services/banner.service.js";
 import OrderService from "../services/order.service.js";
+import KitService from "../services/kit.service.js";
 
 /**
  * Páginas públicas da loja (somente renderização: dados vêm dos services).
@@ -11,12 +12,14 @@ export default class PublicPagesController extends BaseController {
   constructor(
     productService = new ProductService(),
     bannerService = new BannerService(),
-    orderService = new OrderService()
+    orderService = new OrderService(),
+    kitService = new KitService()
   ) {
     super();
     this.products = productService;
     this.banners = bannerService;
     this.orders = orderService;
+    this.kits = kitService;
   }
 
   async home(req, res) {
@@ -50,6 +53,18 @@ export default class PublicPagesController extends BaseController {
     return this.render(req, res, "../pages/public/product-details", {
       titulo: "Carregando Produto...",
       product: { _id: product._id },
+    });
+  }
+
+  /** Coleções (kits). Admin vê também os kits ocultos da loja, marcados como tal. */
+  async collections(req, res) {
+    const isAdmin = req.session?.user?.role === "admin";
+    const kits = await this.kits.getCollections({ includeHidden: isAdmin });
+    return this.render(req, res, "../pages/public/colecao", {
+      titulo: "Coleções",
+      message: "Kits montados com peças selecionadas para você.",
+      kits,
+      isAdmin,
     });
   }
 

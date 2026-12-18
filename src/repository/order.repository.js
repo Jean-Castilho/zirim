@@ -296,25 +296,33 @@ export default class OrderRepository extends BaseRepository {
             }
             return applied;
         } catch (error) {
-            await this.#credit(applied);
+            try {
+                await this.#credit(applied);
+            } catch (rollbackError) {
+                const reconciliationError = new GeneralError(
+                    `Falha ao reverter baixa parcial de estoque: ${rollbackError.message}`,
+                    500
+                );
+                reconciliationError.stockReconciliationRequired = true;
+                throw reconciliationError;
+            }
             throw error;
         }
     }
 
-    /** Devolve unidades ao estoque, sem checar saldo. Falhas são registradas em log, não lançadas. */
+    /** Devolve unidades ao estoque; falhas precisam interromper a operação para evitar estado falso. */
     async #credit(ops) {
         const productsCollection = this.db.collection("products");
         for (const op of [...ops].reverse()) {
-            try {
-                const result = await productsCollection.updateOne(
-                    { _id: op.productId, "variacoes._id": op.variationId },
-                    { $inc: { "variacoes.$.estoque": op.quantity } }
+            const result = await productsCollection.updateOne(
+                { _id: op.productId, "variacoes._id": op.variationId },
+                { $inc: { "variacoes.$.estoque": op.quantity } }
+            );
+            if (result.modifiedCount !== 1) {
+                throw new GeneralError(
+                    `Variação ${op.variationId} do produto ${op.productId} não encontrada para devolução.`,
+                    500
                 );
-                if (result.modifiedCount !== 1) {
-                    console.warn(`[Estoque] Variação ${op.variationId} do produto ${op.productId} não encontrada para devolução.`);
-                }
-            } catch (error) {
-                console.error(`[Estoque] Falha ao devolver ${op.quantity} un. do produto ${op.productId}:`, error.message);
             }
         }
     }
@@ -356,6 +364,7 @@ export default class OrderRepository extends BaseRepository {
      */
     async ensureStockHeld(orderId) {
         return await this.#withStockLock(orderId, async (order) => {
+            if (order.inventoryReconciliationPending) return "manual";
             if (isStockHeld(order)) return "held";
 
             try {
@@ -371,6 +380,9 @@ export default class OrderRepository extends BaseRepository {
                             inventoryProcessingFailed: true,
                             inventoryProcessingError: error.message,
                             inventoryProcessingFailedAt: new Date(),
+                            ...(error.stockReconciliationRequired
+                                ? { inventoryReconciliationPending: true }
+                                : {}),
                             updatedAt: new Date(),
                         },
                     }
@@ -400,6 +412,7 @@ export default class OrderRepository extends BaseRepository {
      */
     async releaseStock(orderId, { statusInterno = null, when = () => true } = {}) {
         return await this.#withStockLock(orderId, async (order) => {
+            if (order.stockReturnPending) return "manual";
             if (!isStockHeld(order) || !when(order)) return "noop";
 
             if (SHIPPED_STATUSES.includes(order.statusInterno)) {
@@ -411,13 +424,24 @@ export default class OrderRepository extends BaseRepository {
                 return "manual";
             }
 
+            await this.collection.updateOne(
+                { _id: order._id },
+                { $set: { stockReturnPending: true, stockReturnPendingAt: new Date(), updatedAt: new Date() } }
+            );
             await this.#credit(await this.#opsFor(order.items));
 
             const set = { stockHeld: false, stockReleasedAt: new Date(), updatedAt: new Date() };
             if (statusInterno) set.statusInterno = statusInterno;
             await this.collection.updateOne(
                 { _id: order._id },
-                { $set: set, $unset: { inventoryProcessed: "" } }
+                {
+                    $set: set,
+                    $unset: {
+                        inventoryProcessed: "",
+                        stockReturnPending: "",
+                        stockReturnPendingAt: "",
+                    },
+                }
             );
             return "released";
         });
@@ -728,10 +752,12 @@ export default class OrderRepository extends BaseRepository {
      * Reserva uma tentativa de PIN de forma atômica. Retorna o número da tentativa
      * ou null quando o limite já foi atingido (requisições paralelas não ultrapassam o limite).
      */
-    async reserveDeliveryAttempt(orderId, maxAttempts) {
+    async reserveDeliveryAttempt(orderId, courierId, maxAttempts) {
         const updated = await this.collection.findOneAndUpdate(
             {
                 _id: new ObjectId(orderId),
+                statusInterno: "em_rota",
+                "delivery.courierId": { $in: idVariants(courierId) },
                 $or: [
                     { "delivery.attempts": { $lt: maxAttempts } },
                     { "delivery.attempts": { $exists: false } },
@@ -750,9 +776,13 @@ export default class OrderRepository extends BaseRepository {
         );
     }
 
-    async markDelivered(orderId) {
+    async markDelivered(orderId, courierId) {
         return await this.collection.updateOne(
-            { _id: new ObjectId(orderId) },
+            {
+                _id: new ObjectId(orderId),
+                statusInterno: "em_rota",
+                "delivery.courierId": { $in: idVariants(courierId) },
+            },
             {
                 $set: { statusInterno: "entregue", "delivery.deliveredAt": new Date(), updatedAt: new Date() },
                 $unset: { "delivery.confirmationCodeHash": "", "delivery.confirmationCodePlain": "" }

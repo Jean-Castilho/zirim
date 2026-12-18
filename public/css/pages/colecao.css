@@ -1,0 +1,269 @@
+.colecao-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 1.5rem 20px 60px;
+}
+
+.colecao-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 16px;
+    border-bottom: 2px solid var(--cor-borda);
+    padding-bottom: 20px;
+    margin-bottom: 32px;
+}
+
+.colecao-header h1 {
+    font-family: var(--fonte-titulo);
+    font-size: 2rem;
+    color: var(--cor-primaria);
+    margin: 0 0 4px;
+}
+
+.colecao-header p {
+    margin: 0;
+    color: var(--cor-texto-medio);
+}
+
+.colecao-btn-add {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 18px;
+    border-radius: var(--raio-botao);
+    background: var(--cor-secundaria);
+    color: #fff;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.colecao-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+    gap: 28px;
+}
+
+.kit-card {
+    display: flex;
+    flex-direction: column;
+    background: var(--cor-fundo-claro);
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio-grande);
+    overflow: hidden;
+    box-shadow: var(--sombra-padrao);
+}
+
+/* Kit oculto na loja: só o admin vê, e aparece esmaecido */
+.kit-card.is-hidden {
+    opacity: 0.6;
+}
+
+.kit-cover {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    background: var(--cor-fundo-neutro);
+}
+
+.kit-cover img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.kit-badge {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--cor-alerta);
+    color: #fff;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.kit-body {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    flex: 1;
+    padding: 20px;
+}
+
+.kit-body h2 {
+    margin: 0;
+    font-family: var(--fonte-titulo);
+    font-size: 1.25rem;
+    color: var(--cor-primaria);
+}
+
+.kit-description {
+    margin: 0;
+    color: var(--cor-texto-medio);
+    line-height: 1.5;
+}
+
+.kit-pieces {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.kit-piece {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px;
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio-padrao);
+}
+
+.kit-piece.is-unavailable {
+    border-style: dashed;
+}
+
+.kit-piece-image {
+    width: 56px;
+    height: 56px;
+    flex-shrink: 0;
+    object-fit: cover;
+    border-radius: 6px;
+    background: var(--cor-fundo-neutro);
+}
+
+.kit-piece-info {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.kit-piece-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 600;
+    color: var(--cor-texto-escuro);
+}
+
+.kit-piece-variation {
+    font-size: 0.85rem;
+    color: var(--cor-texto-suave);
+}
+
+.kit-piece-price {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--cor-texto-medio);
+}
+
+.kit-piece-link {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--cor-secundaria);
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.kit-piece-unavailable {
+    font-size: 0.85rem;
+    color: var(--cor-erro);
+    white-space: nowrap;
+}
+
+.kit-footer {
+    margin-top: auto;
+}
+
+.kit-edit {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--cor-primaria);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.colecao-empty {
+    padding: 60px 20px;
+    text-align: center;
+    color: var(--cor-texto-suave);
+}
+
+.colecao-empty .material-icons {
+    font-size: 48px;
+}
+
+.colecao-admin-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.colecao-btn-secondary {
+    background: var(--cor-primaria);
+}
+
+@media (max-width: 600px) {
+    .colecao-container {
+        padding: 1rem 16px 40px;
+    }
+
+    .colecao-header {
+        align-items: stretch;
+        gap: 14px;
+        padding-bottom: 16px;
+        margin-bottom: 24px;
+    }
+
+    .colecao-header h1 {
+        font-size: 1.65rem;
+    }
+
+    .colecao-admin-actions {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+
+    .colecao-btn-add {
+        justify-content: center;
+        padding: 10px 12px;
+    }
+
+    .colecao-grid {
+        gap: 16px;
+    }
+
+    .kit-body {
+        padding: 16px;
+    }
+
+    .kit-piece {
+        display: grid;
+        grid-template-columns: 48px minmax(0, 1fr);
+        gap: 8px;
+    }
+
+    .kit-piece-image {
+        width: 48px;
+        height: 48px;
+        grid-row: span 2;
+    }
+
+    .kit-piece-link,
+    .kit-piece-unavailable {
+        grid-column: 2;
+        white-space: normal;
+    }
+
+    .colecao-empty {
+        padding: 40px 16px;
+    }
+}

@@ -1,0 +1,121 @@
+.kit-form-container {
+    max-width: 900px;
+}
+
+.form-hint {
+    color: var(--cor-texto-suave);
+    font-size: 0.9rem;
+    margin: 0 0 14px;
+}
+
+.kit-form-check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 20px;
+    font-weight: 600;
+    color: var(--cor-texto-escuro);
+}
+
+.kit-current-image {
+    display: block;
+    width: 160px;
+    height: 120px;
+    object-fit: cover;
+    border-radius: var(--raio-padrao);
+    margin-top: 10px;
+}
+
+.piece-picker {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    gap: 12px;
+    align-items: end;
+    margin-bottom: 16px;
+}
+
+.piece-picker .form-group {
+    margin-bottom: 0;
+}
+
+.piece-picker .btn-add-variation {
+    white-space: nowrap;
+}
+
+.pieces-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.piece-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio-padrao);
+    background: var(--cor-fundo-claro);
+}
+
+.piece-item-info {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.piece-item-info strong {
+    color: var(--cor-texto-escuro);
+}
+
+.piece-item-info > span {
+    font-size: 0.85rem;
+    color: var(--cor-texto-suave);
+}
+
+.piece-item-warning {
+    font-size: 0.85rem;
+    color: var(--cor-alerta) !important;
+}
+
+.piece-item-price {
+    font-weight: 600;
+    color: var(--cor-texto-medio);
+    white-space: nowrap;
+}
+
+.piece-remove {
+    border: none;
+    background: transparent;
+    color: var(--cor-erro);
+    font-size: 1.5rem;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0 6px;
+}
+
+.btn-delete-kit {
+    margin-right: auto;
+    padding: 12px 20px;
+    background: transparent;
+    color: var(--cor-erro);
+    border: 1px solid var(--cor-erro);
+    border-radius: 4px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.btn-delete-kit:hover {
+    background: var(--cor-erro);
+    color: #fff;
+}
+
+@media (max-width: 640px) {
+    .piece-picker {
+        grid-template-columns: 1fr;
+    }
+}

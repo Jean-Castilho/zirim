@@ -86,6 +86,8 @@
 /* Categorias */
 .categories {
   margin: 0;
+  display: flex;
+  justify-content: center;
 }
 
 .categories-wrapper {
@@ -93,22 +95,8 @@
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 15px;
   max-width: none;
-  margin: 0;
-}
-
-.category-card {
-  position: relative;
-  display: block;
-  border-radius: var(--raio-padrao, 8px);
-  box-shadow: var(--sombra-suave);
-  text-decoration: none;
-  cursor: pointer;
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
-}
-
-.category-card:hover {
-  transform: translateY(0px);
-  box-shadow: var(--sombra-media);
+  width: 90vw;
+  margin-top: 15px;
 }
 
 .category-card-content {
@@ -230,14 +218,6 @@
   .hero p {
     font-size: 1rem;
     margin-bottom: 20px;
-  }
-
-  .categories-wrapper {
-    grid-template-columns: 1fr;
-  }
-
-  .category-card {
-    height: 180px;
   }
 
   .category-card-content {
@@ -374,5 +354,130 @@
 
   .featured-products h2 {
     margin-bottom: 0.8rem;
+  }
+}
+
+/* ===== Cartões de categoria (home) =====
+   Proporção fixa 4:3 em qualquer tela, legibilidade sobre a foto e grade responsiva.
+   Seletores escopados em .category-card para não afetar o preview da página de edição. */
+.categories-wrapper {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: clamp(12px, 2vw, 20px);
+}
+
+.category-card {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: var(--raio-grande, 16px);
+  background: var(--cor-fundo-neutro);
+  box-shadow: var(--sombra-media);
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.category-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--sombra-forte);
+}
+
+.category-card:focus-visible {
+  outline: 3px solid var(--cor-secundaria);
+  outline-offset: 3px;
+}
+
+.category-card img.preload-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+}
+
+/* Degradê escuro na base: o texto continua legível em qualquer foto */
+.category-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(17, 17, 17, 0) 40%, rgba(17, 17, 17, 0.8) 100%);
+}
+
+.category-card .category-card-content {
+  z-index: 2;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  padding: clamp(14px, 3vw, 22px);
+}
+
+.category-card .category-card-content h3 {
+  min-width: 0;
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: clamp(1.1rem, 2.6vw, 1.5rem);
+  font-weight: 700;
+  line-height: 1.15;
+  color: #fff;
+  overflow-wrap: anywhere;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+}
+
+.category-card .category-card-content .category-link {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: var(--cor-secundaria);
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 0.2s ease;
+}
+
+.category-card:hover .category-card-content .category-link {
+  background: var(--cor-destaque);
+  color: #fff;
+}
+
+/* Celular: dois cartões lado a lado, texto empilhado */
+@media (max-width: 560px) {
+  .categories-wrapper {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .category-card .category-card-content {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 12px;
+  }
+
+  .category-card .category-card-content h3 {
+    font-size: 1.05rem;
+  }
+
+  .category-card .category-card-content .category-link {
+    padding: 5px 11px;
+    font-size: 0.78rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .category-card,
+  .category-card:hover {
+    transform: none;
+    transition: none;
   }
 }

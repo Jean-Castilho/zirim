@@ -1,0 +1,82 @@
+<link rel="stylesheet" href="/css/pages/tabela-product.css">
+<div class="admin-container">
+
+  <header class="admin-header">
+    <div>
+      <h1 class="admin-title"><%= titulo %></h1>
+      <p><%= message %></p>
+    </div>
+    <div>
+      <a href="/inventory/kits/add" class="btn-add">
+        <i class="material-icons">add</i> Novo Kit
+      </a>
+    </div>
+  </header>
+
+  <div class="table-responsive">
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th>Capa</th>
+          <th>Nome do Kit</th>
+          <th>Peças</th>
+          <th>Status</th>
+          <th class="text-center">Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (kits && kits.length > 0) { %>
+          <% kits.forEach(kit => { %>
+            <tr>
+              <td class="text-center">
+                <img class="table-image"
+                     src="<%= kit.imagem ? '/image/' + encodeURIComponent(kit.imagem) : '/img/placeholder-product.svg' %>"
+                     alt="<%= kit.nome %>">
+              </td>
+              <td><%= kit.nome %></td>
+              <td><%= kit.pecas.length %></td>
+              <td>
+                <% if (kit.disponivel) { %>
+                  <span class="stock-badge stock-high">Na loja</span>
+                <% } else { %>
+                  <span class="stock-badge stock-low">Oculto</span>
+                <% } %>
+              </td>
+              <td class="text-center">
+                <div class="actions-wrapper">
+                  <a href="/inventory/kits/edit/<%= kit._id %>" title="Editar" class="btn-icon btn-edit u-text-decoration-none">
+                    <i class="material-icons">edit</i>
+                  </a>
+                  <button type="button"
+                          title="Excluir"
+                          class="btn-icon btn-delete"
+                          hx-headers='{"x-csrf-token":"<%= csrfToken %>"}'
+                          hx-delete="/kits/<%= kit._id %>"
+                          hx-trigger="click"
+                          hx-target="closest tr"
+                          hx-swap="outerHTML swap:0.5s"
+                          hx-confirm="Excluir o kit '<%= kit.nome %>'? As peças continuam na loja.">
+                    <i class="material-icons">delete</i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          <% }) %>
+        <% } else { %>
+          <tr>
+            <td colspan="5" class="empty-state-cell">
+              <i class="material-icons">collections_bookmark</i>
+              Nenhum kit cadastrado.
+            </td>
+          </tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="back-link-wrapper">
+    <a href="/inventory" class="back-link">
+      <i class="material-icons u-font-size-18px">arrow_back</i> Voltar ao Inventário
+    </a>
+  </div>
+</div>

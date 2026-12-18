@@ -4,6 +4,7 @@ import ProductService from "../services/product.service.js";
 import BannerService from "../services/banner.service.js";
 import DeliveryService from "../services/delivery.service.js";
 import DashboardService from "../services/dashboard.service.js";
+import KitService from "../services/kit.service.js";
 
 /**
  * Painéis administrativos e operacionais (admin / logística / entregador).
@@ -14,7 +15,8 @@ export default class AdminPagesController extends BaseController {
     productService = new ProductService(),
     bannerService = new BannerService(),
     deliveryService = new DeliveryService(),
-    dashboardService = new DashboardService()
+    dashboardService = new DashboardService(),
+    kitService = new KitService()
   ) {
     super();
     this.users = userService;
@@ -22,6 +24,7 @@ export default class AdminPagesController extends BaseController {
     this.banners = bannerService;
     this.delivery = deliveryService;
     this.dashboard = dashboardService;
+    this.kits = kitService;
   }
 
   async dashboardPage(req, res) {
@@ -64,6 +67,36 @@ export default class AdminPagesController extends BaseController {
       titulo: "Editar Produto",
       message: `Editando: ${product.nome}`,
       product,
+    });
+  }
+
+  /** Tabela admin de kits: mostra também os ocultos, com editar e excluir. */
+  async kitsTable(req, res) {
+    const kits = await this.kits.getCollections({ includeHidden: true });
+    return this.render(req, res, "../pages/admin/inventory/tabela-kits", {
+      titulo: "Gerenciamento de Kits",
+      message: "Edite, oculte ou exclua os kits da coleção",
+      kits,
+    });
+  }
+
+  async addKit(req, res) {
+    const { products } = await this.kits.getAdminForm();
+    return this.render(req, res, "../pages/admin/inventory/kit-form", {
+      titulo: "Novo Kit",
+      message: "Monte um kit com variações de produtos da loja.",
+      kit: null,
+      products,
+    });
+  }
+
+  async editKit(req, res) {
+    const { kit, products } = await this.kits.getAdminForm(req.params.id);
+    return this.render(req, res, "../pages/admin/inventory/kit-form", {
+      titulo: "Editar Kit",
+      message: `Editando: ${kit.nome}`,
+      kit,
+      products,
     });
   }
 

@@ -22,6 +22,7 @@ router.get("/image/:filename", productController.handle("image"));
 router.get("/", publicPages.handle("home"));
 router.get("/products", publicPages.handle("productList"));
 router.get("/product/:id", publicPages.handle("productDetails"));
+router.get("/colecao", publicPages.handle("collections"));
 router.get("/contact", publicPages.handle("contact"));
 router.get("/favorites", publicPages.handle("favorites"));
 router.get("/cart", generateCsrfToken, publicPages.handle("cart"));
@@ -47,5 +48,8 @@ router.get("/logistica", requireAdmin, generateCsrfToken, adminPages.handle("log
 router.get("/inventory", requireAdmin, generateCsrfToken, adminPages.handle("inventory"));
 router.get("/inventory/add", requireAdmin, generateCsrfToken, adminPages.handle("addProduct"));
 router.get("/inventory/edit/:id", requireAdmin, generateCsrfToken, adminPages.handle("editProduct"));
+router.get("/inventory/kits", requireAdmin, generateCsrfToken, adminPages.handle("kitsTable"));
+router.get("/inventory/kits/add", requireAdmin, generateCsrfToken, adminPages.handle("addKit"));
+router.get("/inventory/kits/edit/:id", requireAdmin, generateCsrfToken, adminPages.handle("editKit"));
 
 export default router;

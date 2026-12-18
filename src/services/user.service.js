@@ -157,6 +157,7 @@ export default class UserService {
     }
 
     async deleteUser(id) {
+        await this.sessions.revokeForUser(id);
         const deleted = await this.repository.delete(id);
         if (!deleted) throw new NotFoundError("Usuário não encontrado.");
         return true;
@@ -166,6 +167,13 @@ export default class UserService {
         if (!id) throw new ValidationError("ID do usuário é obrigatório.");
         const existing = await this.repository.findById(id);
         if (!existing) throw new NotFoundError("Usuário não encontrado.");
+
+        const accessChanged = (
+            Object.hasOwn(updateData, "role") && updateData.role !== existing.role
+        ) || (
+            Object.hasOwn(updateData, "isActive") && (updateData.isActive !== false) !== (existing.isActive !== false)
+        );
+        if (accessChanged) await this.sessions.revokeForUser(id);
 
         await this.repository.updateProfile(id, updateData);
         return await this.repository.findById(id, { password: 0 });
@@ -211,11 +219,16 @@ export default class UserService {
             throw new ValidationError("Perfil/função inválida.");
         }
 
+        const existing = await this.repository.findById(id);
+        if (!existing) throw new NotFoundError("Usuário não encontrado.");
+
         return await this.updateUser(id, {
             name: String(name).trim(),
-            phone: typeof phone === "string" ? phone.trim() : "",
-            role: role || "user",
-            isActive: typeof isActive === "boolean" ? isActive : isActive === "true",
+            phone: typeof phone === "string" ? phone.trim() : existing.phone,
+            role: role || existing.role || "user",
+            isActive: isActive === undefined
+                ? existing.isActive !== false
+                : typeof isActive === "boolean" ? isActive : isActive === "true",
         });
     }
 
