@@ -21,14 +21,11 @@
 
 .main-image-container {
     width: 70%;
-    background-color: var(--cor-fundo-claro);
     display: flex;
     align-items: center;
     justify-content: center;
     border-radius: var(--raio-grande);
     position: relative;
-    box-shadow: var(--sombra-suave);
-    border: 1px solid var(--cor-borda);
 }
 
 .main-image {
