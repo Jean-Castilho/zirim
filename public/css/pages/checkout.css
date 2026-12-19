@@ -8,20 +8,9 @@
 }
 
 @media (max-width: 480px) {
-    .checkout-container {
-        padding: 0 12px;
-    }
-
-    .checkout-container .card {
-        padding: 20px 15px;
-    }
 }
 
 .checkout-container .card {
-    background: white;
-    border-radius: 12px;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-    padding: 30px;
     text-align: center;
     transition: transform 0.3s ease;
 }
