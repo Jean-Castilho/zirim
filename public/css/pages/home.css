@@ -457,7 +457,6 @@
 .category-card {
   position: relative;
   display: block;
-  aspect-ratio: 4 / 3;
   overflow: hidden;
   isolation: isolate;
   border-radius: var(--raio-grande, 16px);
@@ -545,6 +544,7 @@
   .categories-wrapper {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     width: 100%;
+    height: 20vh;
     margin: 0px 6px;
     gap: 6px;
   }
