@@ -17,7 +17,6 @@ export default class ProductService {
             projection: {
                 nome: 1,
                 'variacoes.imagens': { $slice: 1 },
-                'variacoes.preco': 1,
                 'variacoes.ativo': 1,
             },
             limit: 6

@@ -82,11 +82,6 @@
           <% if (products && products.length> 0) { %>
             <div class="featured-products-wrapper">
               <% products.forEach(product=> { %>
-                <% const activePrices = (product.variacoes || [])
-                  .filter(variation => variation.ativo !== false && Number.isFinite(Number(variation.preco)))
-                  .map(variation => Number(variation.preco));
-                  const startingPrice = activePrices.length ? Math.min(...activePrices) : null;
-                %>
                 <article class="product-card">
                   <% let imgSrc='https://via.placeholder.com/400x400' ; if (Array.isArray(product.variacoes?.[0]?.imagens)
                     && product.variacoes[0].imagens.length > 0) {
@@ -108,16 +103,7 @@
                     </a>
                     <div class="product-card-body">
                       <h3 class="product-card-title"><%= product.nome %></h3>
-                      <% if (startingPrice !== null) { %>
-                        <div class="product-card-meta">
-                          <p class="product-card-price">
-                            <strong><%= startingPrice.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) %></strong>
-                          </p>
-                          <a href="/product/<%= product._id %>" class="product-card-link" aria-label="Detalhes de <%= product.nome %>">Detalhes -&gt;</a>
-                        </div>
-                      <% } else { %>
-                        <a href="/product/<%= product._id %>" class="product-card-link" aria-label="Detalhes de <%= product.nome %>">Detalhes -&gt;</a>
-                      <% } %>
+                      <a href="/product/<%= product._id %>" class="product-card-link" aria-label="Detalhes de <%= product.nome %>">Detalhes -&gt;</a>
                     </div>
                 </article>
                 <% }) %>
