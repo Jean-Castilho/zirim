@@ -152,6 +152,7 @@
 /* Specifications Card */
 .specifications {
     padding: var(--espacamento-md);
+    margin: var(--espacamento-md);
     background: var(--cor-fundo-claro);
     border-radius: var(--raio-grande);
     border: 1px solid var(--cor-borda);
@@ -496,6 +497,16 @@
         background-position: calc(200px + 100%) 0;
     }
 }
+
+/* Responsive */
+@media (max-width: 850px) {
+
+    .product-details-container {
+        display: flex;
+        flex-direction: column;
+    }
+
+};
 
 /* Responsive */
 @media (max-width: 650px) {
