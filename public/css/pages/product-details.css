@@ -24,7 +24,6 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    border-radius: var(--raio-grande);
     position: relative;
 }
 
@@ -596,7 +595,7 @@
 
 /* Imagem principal: transição de carregamento (antes feita via style inline) */
 .main-image {
-    border-radius: 20px;
+    border-radius: var(--raio-grande);
     opacity: 1;
     transition: opacity 0.5s ease, var(--transicao-suave);
 }
