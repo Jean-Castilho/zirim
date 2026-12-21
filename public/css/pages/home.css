@@ -95,7 +95,8 @@
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 15px;
   max-width: none;
-  width: 90vw;
+  width: 55vw;
+  height: 30vh;
   margin: 15px;
 }
 
@@ -141,14 +142,14 @@
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
   gap: 10px;
-  margin: 25;
+  margin: 0px 20px;
 }
 
 @media (max-width: 480px) {
   .featured-products-wrapper {
     grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
-    margin: 20px 5px 0px 5px;
-    
+    margin: 10px 5px 0px 5px;
+
   }
 }
 
@@ -380,7 +381,7 @@
 
 @media (max-width: 500px) {
 
-  .featured-products{
+  .featured-products {
     margin: 16px
   }
 
@@ -398,7 +399,7 @@
   }
 
   .hero {
-    
+
     border-radius: 0px;
     margin: 0px 0px 0px 0px;
   }
@@ -523,7 +524,6 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     width: 100%;
     height: 20vh;
-    margin: 0px 6px;
     gap: 6px;
   }
 
@@ -544,6 +544,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .category-card,
   .category-card:hover {
     transform: none;
