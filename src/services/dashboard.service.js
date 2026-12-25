@@ -59,10 +59,7 @@ export default class DashboardService {
       this.users.countUsers(),
       this.users.countUsersSince(since),
       this.orders.getSalesComparison(PERIOD_DAYS),
-      Promise.all([
-        this.orders.countByStatus("em_rota"),
-        this.orders.countByStatus("em_transporte"),
-      ]).then(([rota, transporte]) => rota + transporte),
+      this.orders.countByStatus("em_rota"),
       this.orders.countByStatus("preparado"),
       this.products.getLatestProducts(LATEST_PRODUCTS_LIMIT),
     ]);

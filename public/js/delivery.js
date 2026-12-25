@@ -38,12 +38,6 @@
       const activeOrders = JSON.parse(document.getElementById('delivery-page')?.dataset.orders || '[]');
       const defaultPosition = { lat: -22.8894, lng: -42.0286 };
 
-      function escapeHtml(text) {
-          const div = document.createElement('div');
-          div.textContent = text || '';
-          return div.innerHTML;
-      }
-
       function initMap() {
           if (typeof google === 'undefined' || !google.maps) {
               const mapEl = document.getElementById('map');
@@ -208,7 +202,6 @@
       function filterOrders(query) {
           const term = (query || '').trim().toLowerCase();
           const cards = document.querySelectorAll('.order-card');
-          let visibleCount = 0;
 
           cards.forEach(card => {
               const text = card.getAttribute('data-search') || '';
@@ -220,14 +213,7 @@
               if (markersMap[orderId]) {
                   markersMap[orderId].marker.setVisible(isMatch);
               }
-
-              if (isMatch) visibleCount++;
           });
-
-          const countBadge = document.getElementById('orders-count');
-          if (countBadge) {
-              countBadge.textContent = visibleCount;
-          }
       }
 
       const prepModal = document.getElementById('prep-modal');

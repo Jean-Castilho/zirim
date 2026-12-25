@@ -1,7 +1,8 @@
 /**
  * Cliente HTTP das telas de entrega (compartilhado).
- *  - postJson(url, body): POST JSON com CSRF. Sessão expirada vira mensagem clara
- *    (em vez de "Unexpected token '<'") e o erro carrega code = 'SESSION_EXPIRED'.
+ *  - send(url, options): POST/PUT/DELETE com CSRF (JSON ou FormData). Sessão expirada vira
+ *    mensagem clara e o erro carrega code = 'SESSION_EXPIRED'.
+ *  - postJson(url, body): atalho para send com POST em JSON.
  *  - withBusy(button, label, task): impede envio duplicado (botão desabilitado durante a operação).
  *  - reportError(error): mostra o erro no diálogo do sistema; sessão expirada leva ao login.
  */
@@ -9,7 +10,9 @@
   const SESSION_EXPIRED = 'SESSION_EXPIRED';
 
   const csrfHeader = () => {
-    const token = document.getElementById('csrf-token')?.value;
+    // Páginas com a tabela/telas do painel trazem #csrf-token; o formulário do kit traz só o _csrf.
+    const token = document.getElementById('csrf-token')?.value
+      || document.querySelector('input[name="_csrf"]')?.value;
     return token ? { 'x-csrf-token': token } : {};
   };
 
@@ -19,13 +22,21 @@
     return error;
   };
 
-  async function postJson(url, body = {}) {
+  /**
+   * Envia uma requisição com CSRF e interpreta a resposta JSON.
+   * Com `json: true` o corpo vai serializado em JSON; sem isso, é enviado como está (ex.: FormData).
+   */
+  async function send(url, { method = 'POST', body, json = false } = {}) {
     let response;
     try {
       response = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json', ...csrfHeader() },
-        body: JSON.stringify(body),
+        method,
+        headers: {
+          Accept: 'application/json',
+          ...(json ? { 'Content-Type': 'application/json' } : {}),
+          ...csrfHeader(),
+        },
+        body: json ? JSON.stringify(body ?? {}) : body,
         credentials: 'same-origin',
       });
     } catch {
@@ -41,13 +52,15 @@
     }
 
     const data = await response.json().catch(() => ({}));
-    if (!response.ok || data.error) {
+    if (!response.ok || data.success === false || data.error) {
       const error = new Error(data.error || data.message || 'Não foi possível concluir a operação.');
       error.status = response.status;
       throw error;
     }
     return data;
   }
+
+  const postJson = (url, body = {}) => send(url, { method: 'POST', body, json: true });
 
   async function withBusy(button, busyLabel, task) {
     if (!button) return task();
@@ -80,5 +93,5 @@
     });
   }
 
-  window.zirimHttp = { postJson, withBusy, reportError, SESSION_EXPIRED };
+  window.zirimHttp = { send, postJson, withBusy, reportError, SESSION_EXPIRED };
 })();

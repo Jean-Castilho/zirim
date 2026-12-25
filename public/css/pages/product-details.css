@@ -118,7 +118,6 @@
     font-weight: 800;
 }
 
-
 .price {
     display: flex;
     align-items: baseline;
@@ -135,12 +134,6 @@
     font-size: 3rem;
     font-weight: 800;
     color: var(--cor-secundaria);
-}
-
-.price-note {
-    font-size: 0.85rem;
-    color: var(--cor-texto-suave);
-    margin-top: var(--espacamento-xs);
 }
 
 /* Specifications Card */
@@ -417,52 +410,6 @@
     line-height: 1.8;
 }
 
-/* Related Products */
-.related-products {
-    margin-top: var(--espacamento-xl);
-    padding-bottom: var(--espacamento-xl);
-}
-
-.related-products h2 {
-    font-family: var(--fonte-titulo);
-    font-size: 1.8rem;
-    margin-bottom: var(--espacamento-md);
-    font-weight: 800;
-}
-
-.related-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-    gap: var(--espacamento-lg);
-}
-
-.related-card {
-    background: var(--cor-fundo-claro);
-    border-radius: var(--raio-grande);
-    overflow: hidden;
-    box-shadow: var(--sombra-suave);
-    transition: var(--transicao-suave);
-    border: 1px solid var(--cor-borda);
-}
-
-.related-card:hover {
-    transform: translateY(-8px);
-    box-shadow: var(--sombra-media);
-}
-
-.related-card img {
-    width: 100%;
-    height: 300px;
-    object-fit: cover;
-}
-
-.related-card h4 {
-    padding: var(--espacamento-md) var(--espacamento-md) var(--espacamento-xs);
-    margin: 0;
-    font-size: 1.1rem;
-    color: var(--cor-primaria);
-}
-
 .related-card .price {
     padding: 0 var(--espacamento-md) var(--espacamento-md);
     font-weight: 800;
@@ -479,7 +426,6 @@
     color: transparent !important;
     border-radius: var(--raio-padrao);
 }
-
 
 @keyframes skeleton-loading {
     0% {
@@ -507,7 +453,6 @@
     .product-details-page {
         padding: 0;
     }
-
 
     .guarantee-item i {
         color: var(--cor-secundaria);

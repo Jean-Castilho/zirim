@@ -1,7 +1,7 @@
 import BaseController from "./base.controller.js";
 import UserService from "../services/user.service.js";
 import { isHtmxRequest, sendSuccess } from "../utils/handle-response.js";
-import { regenerateSession, saveSession, requireSessionUser, toSessionUser } from "../utils/session.js";
+import { regenerateSession, saveSession, toSessionUser } from "../utils/session.js";
 
 /**
  * Autenticação e credenciais: login, cadastro, logout, troca e recuperação de senha.
@@ -59,12 +59,5 @@ export default class AuthController extends BaseController {
         const { token, password, confirmPassword } = req.body;
         await this.users.completePasswordReset(token, password, confirmPassword);
         return this.ok(res, "Senha redefinida com sucesso.", { redirect: "/login" });
-    }
-
-    async updatePassword(req, res) {
-        const user = requireSessionUser(req);
-        const { currentPassword, password, confirmPassword } = req.body;
-        await this.users.changePassword(user._id, currentPassword, password, confirmPassword, req.sessionID);
-        return this.ok(res, "Senha atualizada com sucesso.");
     }
 }

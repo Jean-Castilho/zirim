@@ -82,11 +82,3 @@ export const sendMail = async ({ to, subject, text, html }) => {
   return { id: info.messageId, accepted: info.accepted, rejected: info.rejected };
 };
 
-/** Escapa texto para uso seguro dentro de HTML (atributos e conteúdo). */
-export const escapeHtml = (value) =>
-  String(value ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");

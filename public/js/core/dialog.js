@@ -23,12 +23,6 @@
 
   let current = null;
 
-  const escapeHtml = (text) => {
-    const div = document.createElement('div');
-    div.textContent = text == null ? '' : String(text);
-    return div.innerHTML;
-  };
-
   function open({ mode, message, title, tone, confirmLabel, cancelLabel }) {
     current?.finish(false);
 

@@ -1,5 +1,5 @@
 import { GridFSBucket } from "mongodb";
-import sharp from "sharp";
+import { toWebp, saveToGridFS } from "../utils/image-storage.js";
 import { getGridFSBucket } from "../config/db.js";
 import BaseRepository from "./base.repository.js";
 
@@ -59,26 +59,8 @@ export default class BannerRepository extends BaseRepository {
             .replace(/[^a-zA-Z0-9._-]/g, "_");
         const filename = `banner-${Date.now()}-${rawName}.webp`;
 
-        return new Promise((resolve, reject) => {
-            const uploadStream = bucket.openUploadStream(filename, {
-                contentType: "image/webp",
-                metadata: { originalname: file.originalname }
-            });
-
-            const transformer = sharp(file.buffer)
-                .resize({ width: 1920, fit: "inside", withoutEnlargement: true })
-                .toFormat("webp", { quality: 82 });
-
-            transformer.on("error", (err) => {
-                uploadStream.abort().catch(() => {});
-                reject(err);
-            });
-
-            uploadStream.on("finish", () => resolve(filename));
-            uploadStream.on("error", (err) => reject(err));
-
-            transformer.pipe(uploadStream);
-        });
+        const data = await toWebp(file, { width: 1920, quality: 82 });
+        return await saveToGridFS(bucket, filename, data, file.originalname);
     }
 
     async deleteImageFromGridFS(filename) {

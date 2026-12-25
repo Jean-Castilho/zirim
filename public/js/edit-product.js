@@ -4,10 +4,6 @@
 (() => {
     let variationIndex = 0;
 
-    const escapeAttr = (value) => String(value ?? '')
-      .replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-
-
     function addVariationBlock(data = {}) {
       const container = document.getElementById('variations-container');
       const variationBlock = document.createElement('div');

@@ -6,43 +6,8 @@
   const MIN_PIECES = 2;
   const MAX_PIECES = 10;
 
-  const escapeHtml = (value) => String(value ?? '')
-    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-
   const formatPrice = (value) => Number(value || 0)
     .toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-
-  /** Chamada HTTP da página: envia o CSRF e interpreta a resposta JSON. */
-  async function request(url, method, body) {
-    const csrf = document.querySelector('#kit-form input[name="_csrf"]')?.value || '';
-    let response;
-    try {
-      response = await fetch(url, {
-        method,
-        body,
-        headers: { Accept: 'application/json', 'x-csrf-token': csrf },
-        credentials: 'same-origin',
-      });
-    } catch {
-      throw new Error('Sem conexão com o servidor. Verifique sua internet e tente novamente.');
-    }
-
-    if (response.redirected || response.status === 401) {
-      window.location.href = '/login';
-      throw new Error('Sua sessão expirou. Entre novamente para continuar.');
-    }
-
-    const isJson = (response.headers.get('content-type') || '').includes('application/json');
-    if (!isJson) {
-      throw new Error(`Erro inesperado do servidor (${response.status}). Recarregue a página e tente de novo.`);
-    }
-
-    const data = await response.json().catch(() => ({}));
-    if (!response.ok || data.success === false) {
-      throw new Error(data.message || data.error || 'Não foi possível concluir a operação.');
-    }
-    return data;
-  }
 
   const init = () => {
     const builder = document.getElementById('kit-builder');
@@ -160,7 +125,7 @@
       const submitButton = form.querySelector('button[type="submit"]');
       try {
         await window.zirimHttp.withBusy(submitButton, 'Salvando...', async () => {
-          const result = await request(form.dataset.action, form.dataset.method, data);
+          const result = await window.zirimHttp.send(form.dataset.action, { method: form.dataset.method, body: data });
           await window.zirimDialog.notify(result.message || 'Kit salvo com sucesso!', { tone: 'success' });
           window.location.assign('/colecao');
         });
@@ -180,7 +145,7 @@
       const deleteButton = document.getElementById('delete-kit-btn');
       try {
         await window.zirimHttp.withBusy(deleteButton, 'Excluindo...', async () => {
-          await request(form.dataset.action, 'DELETE');
+          await window.zirimHttp.send(form.dataset.action, { method: 'DELETE' });
           window.location.assign('/colecao');
         });
       } catch (error) {

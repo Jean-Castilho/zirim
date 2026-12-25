@@ -1,4 +1,4 @@
-import sharp from "sharp";
+import { toWebp, saveToGridFS } from "../utils/image-storage.js";
 import BaseRepository from "./base.repository.js";
 
 /**
@@ -20,25 +20,8 @@ export default class KitRepository extends BaseRepository {
       .replace(/[^a-zA-Z0-9._-]/g, "_");
     const filename = `kit-${Date.now()}-${rawName}.webp`;
 
-    return new Promise((resolve, reject) => {
-      const uploadStream = this.bucket.openUploadStream(filename, {
-        contentType: "image/webp",
-        metadata: { originalname: file.originalname },
-      });
-
-      const transformer = sharp(file.buffer)
-        .resize({ width: 1200, fit: "inside", withoutEnlargement: true })
-        .toFormat("webp", { quality: 82 });
-
-      transformer.on("error", (err) => {
-        uploadStream.abort().catch(() => {});
-        reject(err);
-      });
-      uploadStream.on("finish", () => resolve(filename));
-      uploadStream.on("error", (err) => reject(err));
-
-      transformer.pipe(uploadStream);
-    });
+    const data = await toWebp(file, { width: 1200, quality: 82 });
+    return await saveToGridFS(this.bucket, filename, data, file.originalname);
   }
 
   /** Remove uma imagem do GridFS pelo nome do arquivo (sem propagar falha ausente). */

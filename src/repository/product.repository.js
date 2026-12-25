@@ -1,13 +1,14 @@
 import { ObjectId } from "mongodb";
-import sharp from 'sharp';
 import BaseRepository from "./base.repository.js";
 import { buildSearchText } from "../utils/search-text.js";
 
 import { ValidationError, NotFoundError, GeneralError, ConflictError } from "../utils/errors.js";
 import { resolveAdjustedStock } from "../utils/stock-adjust.js";
+import { toWebp, saveToGridFS } from "../utils/image-storage.js";
 
 /** Quantas vezes a edição relê o produto e tenta gravar antes de desistir (conflito de estoque). */
 const MAX_UPDATE_ATTEMPTS = 3;
+const MAX_IMAGES_PER_VARIATION = 5;
 
 export default class ProductRepository extends BaseRepository {
   constructor() {
@@ -74,50 +75,71 @@ export default class ProductRepository extends BaseRepository {
   }
 
   async #uploadFileWithRetry(file, retries = 3) {
-    for (let i = 0; i < retries; i++) {
+    // Conversão fora do laço: imagem inválida não adianta repetir.
+    const data = await toWebp(file, { width: 1200, quality: 80 });
+    for (let attempt = 1; ; attempt++) {
+      const uniqueName = `${Date.now()}-${Math.random().toString(36).slice(2)}.webp`;
       try {
-        return await new Promise((resolve, reject) => {
-          const uniqueName = `${Date.now()}-${Math.random().toString(36).slice(2)}.webp`;
-          const uploadStream = this.bucket.openUploadStream(uniqueName, {
-            contentType: 'image/webp',
-            metadata: { originalname: file.originalname },
-          });
-          sharp(file.buffer)
-            .resize({ width: 1200, fit: 'inside', withoutEnlargement: true })
-            .toFormat('webp', { quality: 80 })
-            .pipe(uploadStream)
-            .on('finish', () => resolve(uniqueName))
-            .on('error', (err) => {
-              uploadStream.abort();
-              reject(err);
-            });
-        });
+        return await saveToGridFS(this.bucket, uniqueName, data, file.originalname);
       } catch (error) {
-        if (i === retries - 1) throw error;
+        if (attempt >= retries) throw error;
       }
     }
   }
 
+  /**
+   * Envia as fotos de cada variação (no máximo MAX_IMAGES_PER_VARIATION).
+   * Cada nome gravado entra em `saved`, para ser apagado se o salvamento falhar.
+   */
+  async #uploadByVariation(filesByVariation, saved) {
+    const uploadedByIndex = new Map();
+    for (const [index, files] of filesByVariation) {
+      const results = await Promise.allSettled(
+        files.slice(0, MAX_IMAGES_PER_VARIATION).map((file) => this.#uploadFileWithRetry(file))
+      );
+      const names = results.filter((r) => r.status === "fulfilled").map((r) => r.value);
+      saved.push(...names);
+      const failed = results.find((r) => r.status === "rejected");
+      if (failed) throw failed.reason;
+      uploadedByIndex.set(index, names);
+    }
+    return uploadedByIndex;
+  }
+
+  /** Executa o salvamento; se falhar, apaga as imagens enviadas nesta requisição. */
+  async #withUploads(work) {
+    const saved = [];
+    try {
+      return await work(saved);
+    } catch (error) {
+      await this.#deleteImages(saved).catch((cleanupError) =>
+        console.error("Falha ao apagar imagens de um salvamento cancelado:", cleanupError.message));
+      throw error;
+    }
+  }
+
+  async #deleteImages(names) {
+    if (names.length === 0) return;
+    const files = await this.db.collection('uploads.files').find({ filename: { $in: names } }).toArray();
+    await Promise.all(files.map((file) => this.bucket.delete(file._id)));
+  }
+
   async createProductWithImages(body, files = []) {
+    return await this.#withUploads((saved) => this.#createProduct(body, files, saved));
+  }
+
+  async #createProduct(body, files, saved) {
     const variationFilesMap = this.#mapVariationFiles(files);
     const rawVariations = this.#extractVariations(body);
     if (rawVariations.length === 0 && (body.cores || body.tamanhos || body.preco || body.estoque || variationFilesMap.has(0))) {
       rawVariations.push(body);
     }
 
-    const processedVariations = [];
-    for (let i = 0; i < rawVariations.length; i++) {
-      const variationBody = rawVariations[i];
-      const filesForThisVariation = variationFilesMap.get(i) || [];
-
-      const uploadPromises = filesForThisVariation.map(file => this.#uploadFileWithRetry(file));
-      const uploadedVariationImageNames = await Promise.all(uploadPromises);
-
-      processedVariations.push(this.#processVariationObject({
-        ...variationBody,
-        imagens: uploadedVariationImageNames,
-      }));
-    }
+    const uploadedByIndex = await this.#uploadByVariation(variationFilesMap, saved);
+    const processedVariations = rawVariations.map((variationBody, index) => this.#processVariationObject({
+      ...variationBody,
+      imagens: uploadedByIndex.get(index) || [],
+    }));
 
     const productData = {
       nome: body.name || body.nome,
@@ -146,14 +168,15 @@ export default class ProductRepository extends BaseRepository {
     if (!ObjectId.isValid(id)) throw new ValidationError("ID de produto inválido.");
     if (!await super.findById(id)) throw new NotFoundError("Produto não encontrado.");
 
+    return await this.#withUploads((saved) => this.#updateProduct(id, body, files, saved));
+  }
+
+  async #updateProduct(id, body, files, saved) {
     const filesByVariation = this.#mapVariationFiles(files);
     const submittedVariations = this.#extractVariations(body);
 
     // Imagens novas são enviadas uma vez, antes da gravação (as tentativas abaixo não reenviam).
-    const uploadedByIndex = new Map();
-    for (const [index, variationFiles] of filesByVariation) {
-      uploadedByIndex.set(index, await Promise.all(variationFiles.map(file => this.#uploadFileWithRetry(file))));
-    }
+    const uploadedByIndex = await this.#uploadByVariation(filesByVariation, saved);
 
     // Gravação condicional: só grava se a lista de variações não mudou desde a leitura.
     // Se uma venda alterou o estoque durante a edição, relê e recalcula.
@@ -221,13 +244,7 @@ export default class ProductRepository extends BaseRepository {
     if (!product) throw new NotFoundError("Produto não encontrado.");
 
     const imageNames = [...new Set((product.variacoes || []).flatMap(variation => variation.imagens || []))];
-    if (imageNames.length > 0) {
-      const filesCollection = this.db.collection('uploads.files');
-      const filesToDelete = await filesCollection.find({ filename: { $in: imageNames } }).toArray();
-
-      const deletePromises = filesToDelete.map(file => this.bucket.delete(file._id));
-      await Promise.all(deletePromises);
-    }
+    await this.#deleteImages(imageNames);
 
     const isDeleted = await super.delete(id);
     if (!isDeleted) throw new GeneralError("Não foi possível deletar o produto.", 500);

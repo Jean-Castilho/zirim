@@ -24,7 +24,6 @@
   padding: var(--espacamento-md);
 }
 
-
 .register-container {
   background-color: #fff;
   padding: 1.5rem 1rem 1rem;
@@ -40,11 +39,6 @@
   margin-bottom: 0.8rem;
   font-size: 1.8rem;
   font-family: var(--fonte-titulo);
-}
-
-.register-message {
-  color: var(--cor-texto-medio);
-  margin-bottom: var(--espacamento-grande);
 }
 
 .register-form .form-group {
@@ -146,8 +140,6 @@
   margin-top: var(--espacamento-md);
   color: var(--cor-texto-medio);
 }
-
-
 
 @media (max-width: 600px) {
 

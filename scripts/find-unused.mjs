@@ -1,6 +1,9 @@
 /**
  * Lista arquivos que nenhum outro arquivo referencia (candidatos a remoção).
  * Uso: npm run unused
+ *
+ * A referência é procurada pelo nome do arquivo como palavra inteira: "home.js" não
+ * casa com "edit-home.js", mas casa com "../js/home.js" e com "/js/home.js".
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -8,7 +11,7 @@ import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const ignoreDirs = new Set(["node_modules", ".git", "scripts"]);
-const entries = new Set(["index.js", "package.json", ".gitignore", "render.yaml"]);
+const entries = new Set(["index.js", "package.json", "package-lock.json", ".gitignore"]);
 
 const all = [];
 (function walk(dir) {
@@ -24,12 +27,17 @@ const text = all
   .map((f) => fs.readFileSync(path.join(root, f), "utf8"))
   .join("\n");
 
+const escapeRe = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const referenced = (needle) => new RegExp(`(^|[^\\w-])${escapeRe(needle)}(?![\\w-])`).test(text);
+
 const unused = all.filter((file) => {
   if (entries.has(file)) return false;
   const base = path.basename(file);
-  const stem = base.replace(/\.(js|css|ejs|svg)$/, "");
-  if (file.endsWith(".ejs")) return !text.includes(`/${stem}"`) && !text.includes(`/${stem}'`);
-  return !text.includes(base) && !(file.startsWith("public/") && text.includes(file.slice("public".length)));
+  if (file.endsWith(".ejs")) {
+    const stem = base.replace(/\.ejs$/, "");
+    return !referenced(`${stem}"`) && !referenced(`${stem}'`) && !referenced(`/${stem}`);
+  }
+  return !referenced(base) && !(file.startsWith("public/") && referenced(file.slice("public".length)));
 });
 
 if (unused.length) {

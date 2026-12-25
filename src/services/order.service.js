@@ -197,7 +197,6 @@ export default class OrderService {
       statusInterno: "pendente",
       createdAt: new Date(),
       stateVersion: 0,
-      inventoryProcessed: false,
       payment: {},
     });
 
@@ -265,7 +264,7 @@ export default class OrderService {
     return orders.map((o) => ({
       _id: o._id,
       status: o.statusInterno || "pendente",
-      total: o.payment?.transaction_amount || 0,
+      total: Number(o.total) || 0,
       createdAt: o.createdAt,
       delivery: o.delivery || null,
     }));
@@ -274,10 +273,6 @@ export default class OrderService {
   // ------------------------------------------------------------------
   // Pagamento / Webhook / Métricas
   // ------------------------------------------------------------------
-
-  async syncOrderPayment(orderId) {
-    return await this.payments.syncOrderPayment(orderId);
-  }
 
   async handleWebhook(req) {
     return await this.payments.handleWebhook({ body: req.body, headers: req.headers });

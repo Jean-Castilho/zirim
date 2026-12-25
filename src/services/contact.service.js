@@ -4,7 +4,8 @@ import { ValidationError, ExternalServiceError } from "../utils/errors.js";
 import { storeOtpCode, generateOtpCode, OTP_LIFETIME_MINUTES } from "./otp.service.js";
 import { STORE_NAME } from "../config/store.js";
 import { buildOtpEmail } from "../utils/otp-email.js";
-import { sendMail, escapeHtml } from "./mailer.js";
+import { sendMail } from "./mailer.js";
+import { escapeHtml } from "../utils/html.js";
 
 dotenv.config();
 

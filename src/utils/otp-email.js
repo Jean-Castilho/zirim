@@ -1,3 +1,5 @@
+import { escapeHtml } from "./html.js";
+
 /**
  * Template do e-mail de código OTP, alinhado ao design system do site
  * (public/css/base/variables.css): fundo cinza claro, cartão branco, cabeçalho
@@ -24,14 +26,6 @@ const COR = {
 
 const FONTE_TITULO = "'Montserrat', 'Helvetica Neue', Helvetica, Arial, sans-serif";
 const FONTE_PRINCIPAL = "'Inter', 'Roboto', 'Segoe UI', Arial, sans-serif";
-
-const escapeHtml = (value) =>
-  String(value ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
 
 /**
  * Monta o assunto, o corpo em texto puro e o HTML do e-mail de OTP.

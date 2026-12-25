@@ -90,29 +90,6 @@
     color: #333;
   }
 
-  .product-price {
-    font-size: 1.3rem;
-    font-weight: bold;
-    color: #D2042D;
-  }
-
-  .btn-add-cart {
-    margin-top: 15px;
-    width: 100%;
-    padding: 10px;
-    background-color: #333;
-    color: white;
-    border: none;
-    border-radius: 4px;
-    font-weight: 800;
-    cursor: pointer;
-    transition: background-color 0.2s;
-  }
-
-  .btn-add-cart:hover {
-    background-color: #555;
-  }
-
   .btn-view-details {
     display: inline-block;
     margin-bottom: 10px;

@@ -232,25 +232,6 @@
   color: var(--cor-texto-escuro);
 }
 
-.view-details-btn {
-  display: inline-block;
-  padding: 8px 16px;
-  margin: 10px 40px;
-  background-color: transparent;
-  color: var(--cor-secundaria);
-  border: 1.5px solid var(--cor-secundaria);
-  border-radius: var(--raio-botao, 8px);
-  text-decoration: none;
-  font-weight: 700;
-  font-size: 0.85rem;
-  transition: var(--transicao-rapida);
-}
-
-.view-details-btn:hover {
-  background-color: var(--cor-secundaria);
-  color: #fff;
-}
-
 .no-products-msg {
   text-align: center;
   color: var(--cor-texto-suave);
@@ -350,8 +331,6 @@
   }
 }
 
-
-
 /* Destaques em linha */
 .destaque {
   width: 100%;
@@ -403,8 +382,6 @@
     border-radius: 0px;
     margin: 0px 0px 0px 0px;
   }
-
-
 
   .kitsCard-content {
     grid-template-columns: repeat(2, minmax(0, 1fr));

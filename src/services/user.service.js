@@ -179,34 +179,9 @@ export default class UserService {
         return await this.repository.findById(id, { password: 0 });
     }
 
-    async changePassword(userId, currentPassword, newPassword, confirmPassword, keepSessionId = null) {
-        if (!currentPassword) {
-            throw new ValidationError("Preencha a senha atual, a nova senha e a confirmação.");
-        }
-        assertNewPassword(newPassword, confirmPassword);
-
-        const user = await this.repository.findById(userId);
-        if (!user) throw new NotFoundError("Usuário não encontrado.");
-        if (!await compararPassword(currentPassword, user.password)) {
-            throw new ValidationError("A senha atual está incorreta.");
-        }
-
-        const passwordHash = await createHashPassword(newPassword);
-        await this.repository.updateProfile(userId, { password: passwordHash });
-
-        // Mantém só a sessão atual; as demais (outros aparelhos) são encerradas.
-        await this.sessions.revokeForUser(userId, keepSessionId);
-    }
-
     // ------------------------------------------------------------------
     // Perfil e administração de usuários
     // ------------------------------------------------------------------
-
-    async updateOwnProfile(userId, { name } = {}) {
-        const cleanName = String(name || "").trim();
-        if (!cleanName) throw new ValidationError("O nome é obrigatório.");
-        return await this.updateUser(userId, { name: cleanName });
-    }
 
     async adminUpdateUser(id, { name, phone, role, isActive } = {}) {
         if (!id || !ObjectId.isValid(id)) {

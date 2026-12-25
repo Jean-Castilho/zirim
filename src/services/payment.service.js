@@ -48,16 +48,6 @@ export default class PaymentService {
     }
   }
 
-  async syncOrderPayment(orderId) {
-    const order = await this.repository.findById(orderId);
-    if (!order) throw new NotFoundError("Pedido não encontrado.");
-    if (!order.payment?.id) throw new ValidationError("Pagamento não associado a este pedido.");
-
-    const paymentInfo = await this.gateway.getPayment(order.payment.id);
-    await this.refundIfWithoutStock(await this.repository.sincronizarStatusPedido(paymentInfo));
-    return { status: this.repository.mapStatus(paymentInfo.status) };
-  }
-
   async syncExpiredPendingOrders(userId = null) {
     const orders = await this.repository.findExpiredPendingOrders(userId);
     let synchronized = 0;

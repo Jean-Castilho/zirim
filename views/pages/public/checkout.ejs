@@ -106,7 +106,7 @@
         <% } else if (order.statusInterno === 'pagamento_falhou' || (!order.payment?.qr_code && !order.payment?.qr_code_base64)) { %>
             <div class="error-cross material-icons">error_outline</div>
             <h2 class="status-heading">Falha ao Gerar Pagamento</h2>
-            <p class="u-color-6c757d-font-size-0-95rem"><%= order.payment?.error || 'Não foi possível gerar os dados do PIX para este pedido.' %></p>
+            <p class="u-color-6c757d-font-size-0-95rem">Não foi possível gerar o pagamento deste pedido. Tente fazer um novo pedido.</p>
             <div class="u-margin-top-15px" id="status-container">
                 <span class="status-badge status-cancelled">
                     <span class="u-display-flex-align-items-center-gap-8px">

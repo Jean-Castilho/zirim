@@ -1,14 +1,6 @@
 (() => {
   const currency = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
 
-  const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (character) => ({
-    '&': '&amp;',
-    '<': '&lt;',
-    '>': '&gt;',
-    '"': '&quot;',
-    "'": '&#39;'
-  })[character]);
-
   const formatDate = (isoDate) => {
     const date = new Date(isoDate);
     return Number.isNaN(date.getTime())
@@ -31,7 +23,8 @@
     entregue: { label: 'Entregue', tone: 'approved', icon: 'done_all' },
     cancelado: { label: 'Cancelado', tone: 'cancelled', icon: 'cancel' },
     expirado: { label: 'PIX expirado', tone: 'cancelled', icon: 'timer_off' },
-    erro_estoque: { label: 'Em análise', tone: 'pending', icon: 'hourglass_top' }
+    erro_estoque: { label: 'Em análise', tone: 'pending', icon: 'hourglass_top' },
+    pagamento_falhou: { label: 'Falha no pagamento', tone: 'cancelled', icon: 'error_outline' }
   };
 
   const statusInfo = (status) => ORDER_STATUS[status] || { label: 'Em processamento', tone: 'pending', icon: 'hourglass_top' };

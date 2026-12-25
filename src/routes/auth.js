@@ -21,7 +21,6 @@ router.post("/login", ...rateLimits.login, validateCsrfToken, auth.handle("login
 router.post("/register", ...rateLimits.register, validateCsrfToken, auth.handle("register"));
 router.post("/forgotPassword", ...rateLimits.forgotPassword, validateCsrfToken, auth.handle("forgotPassword"));
 router.post("/PasswordReset", ...rateLimits.passwordReset, validateCsrfToken, auth.handle("passwordReset"));
-router.post("/updatePassword", requireAuth, validateCsrfToken, auth.handle("updatePassword"));
 
 // Verificação de contato (OTP): limite por IP, contador por código fica no repositório
 router.post("/verify-otp", ...rateLimits.otpVerify, validateCsrfToken, verification.handle("verifyEmailOtp"));
@@ -30,8 +29,6 @@ router.post("/phone/send-otp", ...rateLimits.otpSend, requireAuth, validateCsrfT
 router.post("/phone/verify-otp", ...rateLimits.otpVerify, requireAuth, validateCsrfToken, verification.handle("verifyPhoneOtp"));
 
 // Usuários
-router.post("/updateProfile", requireAuth, validateCsrfToken, users.handle("updateProfile"));
-router.post("/deleteUser/:id", requireAuth, requireAdmin, validateCsrfToken, users.handle("deleteUser"));
 router.post("/users/edit/:id", requireAuth, requireAdmin, validateCsrfToken, users.handle("updateUser"));
 router.delete("/users/edit/:id", requireAuth, requireAdmin, validateCsrfToken, users.handle("deleteUser"));
 

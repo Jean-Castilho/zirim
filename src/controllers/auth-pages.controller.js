@@ -82,7 +82,7 @@ export default class AuthPagesController extends BaseController {
       this.orders.getUserOrderSummaries(userId),
     ]);
 
-    const userProfile = { ...user, orderns: orders };
+    const userProfile = { ...user, orders };
     res.locals.user = userProfile;
 
     return this.render(req, res, "../pages/auth/profile", {

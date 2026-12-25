@@ -45,24 +45,6 @@ export default class UserRepository extends BaseRepository {
     return await this.collection.findOne(query, options);
   }
 
-  async verifyExists({ email, phone } = {}) {
-    const orConditions = [];
-    if (email) {
-      const normalizedEmail = String(email).trim().toLowerCase();
-      orConditions.push({ "email.endereco": normalizedEmail });
-      orConditions.push({ "email": normalizedEmail });
-    }
-    if (phone) {
-      const normalizedPhone = String(phone).trim();
-      orConditions.push({ "phone.number": normalizedPhone });
-      orConditions.push({ "phone": normalizedPhone });
-    }
-
-    if (orConditions.length === 0) return null;
-
-    return await this.collection.findOne({ $or: orConditions });
-  }
-
   async create(data) {
     const userDoc = {
       name: data.name,

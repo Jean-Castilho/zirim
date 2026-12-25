@@ -1,5 +1,4 @@
 import { ObjectId } from "mongodb";
-import crypto from "crypto";
 import OrderRepository from "../repository/order.repository.js";
 import UserRepository from "../repository/user.repository.js";
 import { isStockHeld } from "./payment-state.js";
@@ -239,13 +238,7 @@ export default class DeliveryService {
   }
 
   #isPinValid(delivery = {}, inputCode) {
-    const expectedCode = delivery.confirmationCodePlain || delivery.confirmationCode;
-    if (expectedCode && String(expectedCode).trim() === inputCode) return true;
-
-    if (delivery.confirmationCodeHash) {
-      const inputHash = crypto.createHash("sha256").update(inputCode).digest("hex");
-      return inputHash === delivery.confirmationCodeHash;
-    }
-    return false;
+    const expectedCode = String(delivery.confirmationCodePlain ?? "").trim();
+    return expectedCode !== "" && expectedCode === inputCode;
   }
 }

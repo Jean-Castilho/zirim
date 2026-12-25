@@ -62,9 +62,9 @@
 
       <div class="user-orders-card">
         <h2>Meus Pedidos</h2>
-        <% if (user?.orderns && user.orderns.length > 0) { %>
+        <% if (user?.orders && user.orders.length > 0) { %>
           <ul class="orders-list">
-            <% user.orderns.slice().reverse().forEach(order => { %>
+            <% user.orders.slice().reverse().forEach(order => { %>
               <li class="order-item">
                 <div class="order-header">
                   <strong>Pedido #<%= String(order._id || order.id || 'N/A').slice(-6).toUpperCase() %></strong>
@@ -82,6 +82,8 @@
                       else if (order.status === 'entregue') statusLabel = 'Entregue';
                       else if (order.status === 'cancelado') statusLabel = 'Cancelado';
                       else if (order.status === 'expirado') statusLabel = 'PIX Expirado';
+                      else if (order.status === 'pagamento_falhou') statusLabel = 'Falha no pagamento';
+                      else if (order.status === 'erro_estoque') statusLabel = 'Em análise';
                     %>
                     <%= statusLabel %>
                   </div>

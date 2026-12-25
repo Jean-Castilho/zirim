@@ -75,15 +75,11 @@ export default class OrderRepository extends BaseRepository {
         return mapPaymentStatus(mpStatus) || 'pendente';
     }
 
-    async findByPaymentId(paymentId) {
-        return await this.collection.findOne({ "payment.id": { $in: [paymentId, String(paymentId), Number(paymentId)] } });
-    }
-
     /** Marca a última tentativa de sincronização do pagamento. */
     async touchPaymentSync(paymentId) {
         return await this.collection.updateOne(
             { "payment.id": { $in: [paymentId, String(paymentId), Number(paymentId)] } },
-            { $set: { "paymentSync.lastAttemptAt": new Date() }, $unset: { "payment.lastSyncAttemptAt": "" } }
+            { $set: { "paymentSync.lastAttemptAt": new Date() } }
         );
     }
 
@@ -495,23 +491,6 @@ export default class OrderRepository extends BaseRepository {
         }).sort({ createdAt: -1 }).toArray();
     }
 
-    async cancelExpiredOrder(orderId) {
-        return await this.collection.updateOne(
-            { _id: new ObjectId(orderId) },
-            {
-                $set: {
-                    statusInterno: 'cancelado',
-                    "payment.status": 'cancelled',
-                    updatedAt: new Date()
-                },
-                $unset: {
-                    "payment.qr_code": "",
-                    "payment.qr_code_base64": ""
-                }
-            }
-        );
-    }
-
     async getMonthlySalesVolume(days = 30) {
         const dateThreshold = new Date();
         dateThreshold.setDate(dateThreshold.getDate() - days);
@@ -769,12 +748,6 @@ export default class OrderRepository extends BaseRepository {
         return updated ? Number(updated.delivery?.attempts) : null;
     }
 
-    async incrementDeliveryAttempts(orderId) {
-        return await this.collection.updateOne(
-            { _id: new ObjectId(orderId) },
-            { $inc: { "delivery.attempts": 1 } }
-        );
-    }
 
     async markDelivered(orderId, courierId) {
         return await this.collection.updateOne(
@@ -785,7 +758,7 @@ export default class OrderRepository extends BaseRepository {
             },
             {
                 $set: { statusInterno: "entregue", "delivery.deliveredAt": new Date(), updatedAt: new Date() },
-                $unset: { "delivery.confirmationCodeHash": "", "delivery.confirmationCodePlain": "" }
+                $unset: { "delivery.confirmationCodePlain": "" }
             }
         );
     }
