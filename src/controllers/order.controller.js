@@ -35,7 +35,7 @@ export default class OrderController extends BaseController {
     }
 
     async webhook(req, res) {
-        await this.orders.handleWebhook(req);
+        await this.orders.handleWebhook({ body: req.body, headers: req.headers });
         return this.text(res, "OK");
     }
 }

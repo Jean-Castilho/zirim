@@ -274,8 +274,8 @@ export default class OrderService {
   // Pagamento / Webhook / Métricas
   // ------------------------------------------------------------------
 
-  async handleWebhook(req) {
-    return await this.payments.handleWebhook({ body: req.body, headers: req.headers });
+  async handleWebhook({ body, headers }) {
+    return await this.payments.handleWebhook({ body, headers });
   }
 
   async getMonthlySalesVolume(days = 30) {
